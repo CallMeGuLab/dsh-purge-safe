@@ -1,0 +1,58 @@
+name: 补丁失效 / Patch drift
+description: 宿主升级后某条补丁变成 pattern_not_found / unmatched / skipped
+labels: [patch, needs-triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        补丁是按官方源码原文精确匹配的，宿主一升级就可能漂移。
+        请把 `dsh-purge-safe --status`（或 `/purge status`）里**那一条**的状态贴全。
+  - type: input
+    id: patch-id
+    attributes:
+      label: 补丁 id / name
+      placeholder: "#102 PI_AI_CLAMP_REASONING_EFFORT"
+    validations:
+      required: true
+  - type: dropdown
+    id: status
+    attributes:
+      label: 当前状态
+      options:
+        - pattern_not_found
+        - unmatched
+        - missing_file
+        - pending（Apply 之后还是 pending）
+        - applied 但重启后看不到效果
+        - 其它 / 不确定
+    validations:
+      required: true
+  - type: input
+    id: dsh-version
+    attributes:
+      label: DSH 版本 + 宿主
+      placeholder: "0.2.2-rc.5 / 官方桌面 EXE；或 0.2.2-rc.3 / dsh web"
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: 系统
+      placeholder: "macOS 15.2 arm64 / Windows 11 23H2"
+    validations:
+      required: true
+  - type: textarea
+    id: source-snippet
+    attributes:
+      label: 该文件里的实际原文片段（脱敏）
+      description: 从 `node_modules/@deepseek-ai/<包>/...` 里复制相关的那 10~20 行，去掉任何 token/路径。
+      render: js
+    validations:
+      required: false
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志 / 报错
+      render: text
+    validations:
+      required: false
