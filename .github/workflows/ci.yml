@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # 语法 + 补丁完整性：多 Node 版本跑，engines 写的是 >=18，就真的测 18。
+  checks:
+    name: checks / node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [18, 20, 22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: 语法检查 / syntax
+        run: npm run check:syntax
+      - name: 补丁完整性 / patch integrity
+        run: npm run verify -- --strict
+      - name: 回归测试 / tests
+        run: npm test
+
+  # 平台差异：路径分隔符、CRLF、（Windows 上的 npm.cmd）。
+  platform:
+    name: platform / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm run check:syntax
+      - run: npm run verify
+      - run: npm test
+
+  # 打包清单：明文提示词、intel/、凭据文件一旦混进 tgz，这里发红。
+  pack:
+    name: pack sanity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm run check:pack
+
+  # 仓库卫生：这些文件只允许留在本机（.gitignore 挡一次，CI 再挡一次）。
+  hygiene:
+    name: repo hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 禁止明文提示词 / 情报缓存 / 私钥入库
+        shell: bash
+        run: |
+          bad=$(git ls-files \
+            | grep -Ei 'default-prompt-inject.*\.md$|^intel/|^docs/agents/|(^|/)(id_rsa|id_ed25519|credentials\.json|\.env(\.(local|production|development|test|secret|secrets))?)$|\.(pem|key|p12|pfx|keystore|jks|tgz|asar)$' \
+            | grep -Eiv '(^|/)\.env\.(example|sample|template)$' || true)
+          if [ -n "$bad" ]; then
+            echo "::error::以下文件不该入库，请从 PR 中移除："
+            printf '%s\n' "$bad"
+            exit 1
+          fi
+          echo "OK 没有敏感/本机专属文件被提交"

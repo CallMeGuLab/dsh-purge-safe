@@ -1,0 +1,72 @@
+name: Bug 报告
+description: 插件本身出问题（装不上、Apply 失败、回滚不干净、UI 异常）
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        提之前先跑一遍 `dsh-purge-safe --status`，并确认**重启过宿主**——
+        补丁只在进程重启后加载，很多"没生效"其实是没重启。
+  - type: input
+    id: plugin-version
+    attributes:
+      label: 插件版本
+      placeholder: "2.0.2"
+    validations:
+      required: true
+  - type: dropdown
+    id: surface
+    attributes:
+      label: 宿主
+      options: [官方桌面 EXE, dsh web, 两个都装, 不确定]
+    validations:
+      required: true
+  - type: input
+    id: dsh-version
+    attributes:
+      label: DSH 版本
+      placeholder: "0.2.2-rc.5"
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: 系统 + Node 版本
+      placeholder: "Windows 11 / Node 22.11.0"
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: 现象
+      description: 做了什么、期望什么、实际什么。涉及补丁请贴 `--status` 里对应 id 的那几行。
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. npm pack → 安装 tgz
+        2. Clean → Apply
+        3. 重启宿主
+        4. 打开新会话，现象出现
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志
+      description: 有 `--doctor` 输出就贴，没有就贴关键几行。
+      render: text
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 自查
+      options:
+        - label: 我是用 `npm pack` 出的 tgz 安装的，不是 `link:` / 目录安装
+          required: true
+        - label: 我重启过宿主
+          required: true

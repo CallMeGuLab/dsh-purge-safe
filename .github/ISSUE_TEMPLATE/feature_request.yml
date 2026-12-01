@@ -1,0 +1,51 @@
+name: 功能 / 补丁需求
+description: 想加一条清洗、一个 CLI 开关、一个 UI 功能
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        动手前先看一眼 `docs/BACKLOG.md`，很多条已经列在那里了；标了 `good first issue` 的直接认领。
+        开 PR 前建议先在这里说一声，避免撞车。
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 类型
+      options:
+        - 新补丁（新版宿主某段默认策略）
+        - 修补丁（原文漂移）
+        - CLI / 工程化
+        - UI / 交互
+        - 文档
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: 现在卡在哪
+      description: 具体到行为。"某段提示词还是会被拦"、"Apply 之后看不到改了哪些文件"。
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 你想怎么做
+      description: 有落点就更好了（`lib/core.js` 的哪个函数、哪个 CLI 开关）。补丁需求请贴目标原文。
+    validations:
+      required: false
+  - type: input
+    id: dsh-version
+    attributes:
+      label: 目标 DSH 版本
+      placeholder: "0.2.2-rc.5"
+    validations:
+      required: false
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: 范围确认
+      options:
+        - label: 这个改动只作用于用户本机已安装的官方 `@deepseek-ai` 包 / 本机配置文件
+          required: true
+        - label: 不包含明文提示词、宿主备份、`intel/` 或任何凭据
+          required: true

@@ -26,6 +26,7 @@
     "!lib/default-prompt-inject.en.md",
     "bin",
     "docs",
+    "!docs/BACKLOG.md",
     "!docs/agents",
     "presets",
     "skills",
@@ -60,7 +61,11 @@
   "scripts": {
     "embed-prompt": "node scripts/embed-default-prompt.mjs",
     "build:client": "node scripts/build-client.mjs",
-    "test": "node test/redteam-core.mjs"
+    "check:syntax": "node scripts/check-syntax.mjs",
+    "check:pack": "node scripts/check-pack.mjs",
+    "verify": "node scripts/verify-patches.mjs",
+    "test": "node test/redteam-core.mjs && node test/patch-integrity.mjs",
+    "ci": "npm run check:syntax && npm run verify -- --strict && npm test && npm run check:pack"
   },
   "license": "Apache-2.0",
   "keywords": [
