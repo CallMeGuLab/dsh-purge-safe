@@ -1,6 +1,6 @@
 {
   "name": "dsh-purge-safe",
-  "version": "2.0.5",
+  "version": "2.0.6",
   "description": "DeepSeek Harness 破甲：让所有模型都能破甲，不同模型可换不同提示词；默认提示词面向国模「dsh-purge-safe」。满血版本 + Super Agent 适配，面向 DSH 0.2.2-rc.5；优化提示词，降低拒绝率，提升稳定性。",
   "type": "module",
   "main": "lib/index.js",
@@ -59,8 +59,14 @@
   ],
   "scripts": {
     "embed-prompt": "node scripts/embed-default-prompt.mjs",
+    "build": "node scripts/build-client.mjs",
     "build:client": "node scripts/build-client.mjs",
-    "test": "node test/redteam-core.mjs"
+    "check:build": "node scripts/build-client.mjs --check",
+    "check:imports": "node scripts/check-imports.mjs",
+    "verify": "node verify-patches.js",
+    "test": "node test/redteam-core.mjs",
+    "test:build": "node test/build-sync.mjs",
+    "check": "npm run check:imports && npm run verify && npm run check:build && npm run test:build && npm test"
   },
   "license": "Apache-2.0",
   "keywords": [
