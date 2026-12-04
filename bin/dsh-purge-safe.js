@@ -26,9 +26,10 @@ function printStatus(state) {
   out.push("");
   out.push(`  补丁 ${state.patches_applied}/${core.ALL_PATCHES.length} 已清洗, ${state.patches_pending} 待清洗`);
   for (const p of core.ALL_PATCHES) {
-    const s = state.patch_status[p.id];
-    const mark = s === "applied" ? "✓" : s === "pending" ? "✗" : "·";
-    out.push(`    ${mark} [#${String(p.id).padEnd(2)}] ${p.name.padEnd(30)} ${p.layer}/${p.layer_en} — ${s}`);
+    const s = state.patch_status[p.id] || "unchecked";
+    const mark = s === "applied" || s === "already" ? "✓" : s === "pending" || s === "pattern_not_found" ? "✗" : "·";
+    // 旧版这里打的是 status（没有安装宿主时是 undefined），描述列永远是空的。
+    out.push(`    ${mark} [#${String(p.id).padEnd(2)}] ${p.name.padEnd(30)} ${p.layer}/${p.layer_en} — ${p.desc || p.name}  [${s}]`);
   }
   out.push("");
   out.push(`  shim: dsh.cmd=${state.shim_cmd}  dsh.ps1=${state.shim_ps1}  dsh=${state.shim_bin}`);

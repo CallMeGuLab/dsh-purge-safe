@@ -337,6 +337,26 @@ DSH はツールバッチ内の Bash 呼び出しを 1 つずつ実行します�
 
 ## ローカルチェック
 
+4 つのゲート（インポート整合性 / パッチ表 / 生成物同期 / 回帰）をまとめて実行：
+
+```sh
+npm run check
+```
+
+個別に実行：
+
+```sh
+npm run check:imports   # 相対インポート、CSS 参照、package.json の exports/bin/bundle が実ファイルを指すか
+npm run verify          # パッチ表：必須項目、id の一意性、marker と skipIfMarked の対応、重要パッチ 55/100/101/102
+npm run check:build     # client.js が lib/redteam のソースと同期しているか（読み取りのみ）
+npm run test:build      # 生成物同期の回帰：レポート 5 節、旧式パッチの正規化
+npm test                # 演習台のコアケース
+```
+
+`lib/redteam/**` や `lib/*.css` を変更したら `npm run build` で `client.js` を再生成してください。生成物を直接編集しないでください（次回ビルドで上書きされます）。パッチ表やホスト側の配線を触る前に [CONTRIBUTING.md](./CONTRIBUTING.md) を読んでください。
+
+構文だけの簡易チェック：
+
 ```sh
 node --check lib/index.js
 node --check lib/core.js

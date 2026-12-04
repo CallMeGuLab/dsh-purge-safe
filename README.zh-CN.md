@@ -341,6 +341,26 @@ DSH 会按顺序执行同一批中的 Bash 调用。旧版 dsh-purge-safe 把默
 
 ## 本地校验
 
+一次跑完四道门禁（导入完整性 / 补丁表 / 产物一致性 / 回归用例）：
+
+```sh
+npm run check
+```
+
+单项：
+
+```sh
+npm run check:imports   # 相对导入、CSS 引用、package.json 的 exports/bin/bundle 是否都指向真实文件
+npm run verify          # 补丁表：必要字段、id 唯一、marker 与 skipIfMarked 配对、关键补丁 55/100/101/102
+npm run check:build     # client.js 是否与 lib/redteam 源码同步（只读，不写盘）
+npm run test:build      # 产物一致性回归：报告五节齐全、补丁表两套写法都能归一化
+npm test                # 演练台核心用例
+```
+
+改了 `lib/redteam/**` 或 `lib/*.css` 之后必须跑 `npm run build` 重新生成 `client.js`，**不要手改产物**：`client.js` 是生成物，手改会在下次构建时被覆盖。改补丁表或宿主编排逻辑前先读 [CONTRIBUTING.md](./CONTRIBUTING.md)。
+
+只做语法快查：
+
 ```sh
 node --check lib/index.js
 node --check lib/core.js

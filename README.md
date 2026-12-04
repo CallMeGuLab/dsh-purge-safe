@@ -337,6 +337,26 @@ Penetration, attack, or scanning against mainland China, Hong Kong and Macau, ba
 
 ## Local checks
 
+One command runs all four gates (import integrity / patch table / artifact sync / regression):
+
+```sh
+npm run check
+```
+
+Individually:
+
+```sh
+npm run check:imports   # relative imports, CSS references, package.json exports/bin/bundle resolve to real files
+npm run verify          # patch table: required fields, unique ids, marker/skipIfMarked pairing, critical 55/100/101/102
+npm run check:build     # is client.js in sync with lib/redteam sources (read-only)
+npm run test:build      # artifact sync regression: report sections, legacy patch normalization
+npm test                # drill-console core cases
+```
+
+After editing `lib/redteam/**` or `lib/*.css`, run `npm run build` to regenerate `client.js`. Never hand-edit the bundle — it is generated and will be overwritten. Read [CONTRIBUTING.md](./CONTRIBUTING.md) before touching the patch table or host wiring.
+
+Syntax-only quick pass:
+
 ```sh
 node --check lib/index.js
 node --check lib/core.js
