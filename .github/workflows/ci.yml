@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  push:
+    branches: [main, compat/dsh-0.3.0-rc.4]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tests
+        run: npm test
+      - name: Verifier and client sync
+        run: npm run verify

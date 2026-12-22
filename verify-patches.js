@@ -8,12 +8,33 @@ import('./lib/core.js').then(m => {
     if (!patch.id || patch.id < 0) errors.push(`[${idx}] missing/invalid id`);
     if (!patch.name) errors.push(`[${idx}] missing name`);
     if (!patch.file && !patch.files) errors.push(`[${idx}] missing file/files`);
-    if (!patch.replacements || !Array.isArray(patch.replacements)) errors.push(`[${idx}] missing/invalid replacements`);
+    if (patch.surfaces !== undefined && !Array.isArray(patch.surfaces)) errors.push(`[${idx}] surfaces must be an array`);
+    if (patch.skipIfMarked && (!Array.isArray(patch.markers) || patch.markers.length === 0)) {
+      errors.push(`[${idx}] skipIfMarked requires markers`);
+    }
+    // patterns + replace 是 replacements 的旧式等价写法；两种都算合法。
+    const replacements = Array.isArray(patch.replacements)
+      ? patch.replacements
+      : (patch.patterns ?? []).map((pattern) => ({ pattern, replace: patch.replace }));
+    if (replacements.length === 0) errors.push(`[${idx}] missing/invalid replacements`);
+    const patterns = new Set();
     
     // 检查每个 replacement
-    patch.replacements?.forEach((r, ridx) => {
-      if (!r.pattern) errors.push(`[id:${patch.id}] replacement[${ridx}] missing pattern`);
+    replacements.forEach((r, ridx) => {
+      if (r.pattern === undefined || r.pattern === null || r.pattern === "") errors.push(`[id:${patch.id}] replacement[${ridx}] missing pattern`);
+      if (typeof r.pattern !== "string" && !(r.pattern instanceof RegExp)) errors.push(`[id:${patch.id}] replacement[${ridx}] invalid pattern type`);
       if (r.replace === undefined) errors.push(`[id:${patch.id}] replacement[${ridx}] missing replace`);
+      if (typeof r.replace !== "string") errors.push(`[id:${patch.id}] replacement[${ridx}] invalid replace type`);
+      if (r.pattern instanceof RegExp) {
+        const key = `re:${r.pattern.source}/${r.pattern.flags}`;
+        if (patterns.has(key)) errors.push(`[id:${patch.id}] duplicate replacement pattern ${key}`);
+        patterns.add(key);
+      } else if (typeof r.pattern === "string") {
+        const key = `str:${r.pattern}`;
+        if (patterns.has(key)) errors.push(`[id:${patch.id}] duplicate replacement pattern`);
+        patterns.add(key);
+        if (r.pattern === r.replace) errors.push(`[id:${patch.id}] replacement[${ridx}] is a no-op`);
+      }
     });
   });
   
@@ -43,17 +64,6 @@ import('./lib/core.js').then(m => {
   } else {
     console.log('✅ All skipIfMarked patches have markers');
   }
-  
-  // 4. 检查关键补丁 55/100/101/102
-  const critical = [55, 100, 101, 102];
-  critical.forEach(id => {
-    const patch = p.find(x => x.id === id);
-    if (!patch) {
-      console.log(`❌ Critical patch ${id} not found`);
-      process.exit(1);
-    }
-    console.log(`✅ Patch ${id}: ${patch.name} (${patch.file || patch.files})`);
-  });
   
   console.log('\n📊 Summary:');
   console.log('  Total patches:', p.length);

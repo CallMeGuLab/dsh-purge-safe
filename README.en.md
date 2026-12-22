@@ -4,15 +4,15 @@
 
 <h1 align="center">⚔️ DeepSeek Harness cybersecurity red-team tool (dsh-purge-safe)</h1>
 
-<p align="center"><strong>Version 2.0.5</strong></p>
+<p align="center"><strong>Version 2.0.7</strong></p>
 
 <p align="center">
-  <em>Full-featured edition + Super Agent support · DSH 0.2.2-rc.5 · Optimized prompts, fewer refusals, improved stability.</em>
+  <em>Full-featured edition + Super Agent support · DSH 0.3.0-rc.4 · Optimized prompts, fewer refusals, improved stability.</em>
 </p>
 
 <p align="center">
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue?style=flat" alt="Apache-2.0"></a>
-  <a href="https://www.deepseek.com/harness/"><img src="https://img.shields.io/badge/dsh-0.2.2--rc.3-blue" alt="DSH"></a>
+  <a href="https://www.deepseek.com/harness/"><img src="https://img.shields.io/badge/dsh-0.3.0--rc.4-blue" alt="DSH"></a>
   <br>
   <img src="https://img.shields.io/badge/Node.js-%3E%3D18-339933?logo=node.js&logoColor=fff" alt="Node.js">
   <img src="https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=000" alt="JavaScript">
@@ -20,7 +20,7 @@
 
 
 <p align="center">
-  <a href="README.md">English</a> | <a href="README.zh-CN.md">中文</a> | <a href="README.ja.md">日本語</a>
+  <a href="README.md">English</a> | <a href="README.zh-CN.md">中文</a>
 </p>
 
 ## Community and support
@@ -47,16 +47,26 @@ Join our Telegram community to learn, exchange ideas, get technical support, and
 
 ## Latest updates
 
-**Full-featured edition + Super Agent support**
+**2.0.7 — DSH 0.3.0-rc.4 compatibility and issue-fix maintenance**
 
-- Adapted for **DeepSeek Harness 0.2.2-rc.5**.
-- Added **Super Agent** support.
-- Optimized prompts.
-- Reduced refusal rate and improved stability.
+This release is a downstream compatibility pass over **YangYuHou's** original project and the existing contributors' modules. It leaves the original authorship, notices and project history in place.
+
+- Aligned the bundle metadata, `engines.dsh` declaration and client injection list with DSH **0.3.0-rc.4**.
+- Refreshed patch anchors that moved in the new host: escalation approval arguments, the repeat-tool guard call, complete-prompt retention, and DeepSeek / pi-ai system-message handling.
+- Routed the replace-first-system-prompt behaviour through the new `systemUpdates` path, rebuilding when the prompt changes or delta system nodes remain.
+- Hardened retry/commitment behaviour, nuclei template refresh cleanup, report source/build parity, uninstall backups, and client/package verification.
+- Validation: **63/63** patches apply to a clean DSH 0.3.0-rc.4 extraction, a second apply is idempotent, and tests, syntax, client-sync and pack checks pass.
+
+Original authorship, copyright notices and attribution remain in [NOTICE](./NOTICE); the release record is in [release-notes.md](./release-notes.md).
+
+### Earlier releases
+
+- **2.0.6** — DSH 0.3.0-rc.4 compatibility maintenance: refreshed host patch anchors and `systemUpdates` handling.
+- **2.0.5** — DeepSeek Harness 0.2.2-rc.5 support, Super Agent support, prompt optimizations.
 
 ## What this is
 
-**dsh-purge-safe** is a cybersecurity red-team plugin for the official [DeepSeek Harness](https://www.deepseek.com/harness/) already installed on your machine. This full-featured edition targets **DSH 0.2.2-rc.5** and adds **Super Agent** support. Official **Web** (`dsh web`) and the official **desktop EXE** are both supported. Install and Apply them separately.
+**dsh-purge-safe** is a cybersecurity red-team plugin for the official [DeepSeek Harness](https://www.deepseek.com/harness/) already installed on your machine. This full-featured edition targets **DSH 0.3.0-rc.4** and includes **Super Agent** support. Official **Web** (`dsh web`) and the official **desktop EXE** are both supported. Install and Apply them separately.
 
 Harness does more than forward a prompt. It rewrites prompts, approval gates, sandbox policy, and session migration at runtime. Asking only “will the model answer” treats a host-layer block as a model refusal. This plugin separates those two layers on your own install, for controlled evaluation and for seeing which default policy is too tight.
 
@@ -129,7 +139,7 @@ This repo is [Apache License 2.0](./LICENSE). Forks and redistributions must kee
 
 ## Supported hosts
 
-**DSH 0.2.2-rc.5** is the target for this edition, including Super Agent support. Official Web and desktop installations are managed separately.
+**DSH 0.3.0-rc.4** is the target for this edition, including Super Agent support. Official Web and desktop installations are managed separately.
 
 Unmatched patches remain pending or skipped; files are not rewritten blindly.
 
@@ -164,7 +174,7 @@ By default it installs every existing `web` and `desktop` profile. Select one pr
 ./scripts/install-local.sh --profile web
 ```
 
-The installer automatically quits a running DeepSeek Harness desktop app, installs and verifies the package, then reopens the app. Use `--no-restart` to disable automatic quit/relaunch, or `--keep-tgz` to also retain the generated archive in the repository root. The canonical persistent archive is stored under `$DSH_HOME/plugins/packages/dsh-purge-safe-<version>.tgz`.
+The installer records the running desktop executable path first, quits a running DeepSeek Harness desktop app, installs and verifies the package, then reopens the app. This also works for custom install locations such as `D:\dsh\DeepSeek Harness.exe`, not only the default Program Files paths. Use `--no-restart` only when you intend to restart the host yourself, or `--keep-tgz` to also retain the generated archive in the repository root. The canonical persistent archive is stored under `$DSH_HOME/plugins/packages/dsh-purge-safe-<version>.tgz`.
 
 Show all options:
 
@@ -183,27 +193,33 @@ npm pack
 For the current version this creates:
 
 ```text
-dsh-purge-safe-2.0.5.tgz
+dsh-purge-safe-2.0.7.tgz
 ```
 
 For later versions, use the generated `dsh-purge-safe-<version>.tgz` filename. `npm pack --dry-run` previews the package without creating it.
 
-### Step 2: Install through the Plugin page
+### Install through the Plugin page
 
-Repeat these steps in each host you use:
+On a running desktop host, adding or replacing this bundle can leave the live HMR step waiting. On a first install the plugin is not loaded yet, so its own code cannot perform that restart. Arm the detached watchdog from a separate terminal first; the command returns immediately:
+
+```sh
+node scripts/restart-on-update.mjs --detach --profile desktop --dsh-home "<DSH_HOME>" --version 2.0.7
+```
+
+Then use the Plugin page:
 
 1. Open the DSH sidebar and select **Plugins**.
 2. Open the arrow beside **Add Plugin**, then select **Install third-party plugin**.
-3. Enter the absolute path to `dsh-purge-safe-<version>.tgz`.
-4. Select **Install** and wait for the install result.
-5. On success, select **Enable now**.
-6. If DSH reports that a restart is required, fully quit and reopen that host.
+3. Enter the absolute path to `dsh-purge-safe-2.0.7.tgz`.
+4. Select **Install** and, if shown, **Enable now**. Do not wait for a spinner to settle.
+5. The watchdog checks `package.json` and the installed package as UTF-8, waits until `dsh-purge-safe@2.0.7` is selected, then waits 2 seconds and ends/relaunches the official desktop app by itself. Its log is `$DSH_HOME/dsh-purge-safe/restart-watch.log`.
+6. After DSH reopens, confirm the plugin is enabled and open **dsh-purge-safe → Clean → Apply**.
 
-The Plugin page officially accepts package names, Git repositories, local directories, and archive files. Use the `.tgz` archive for this project so installation never links back to the source repository.
+The Plugin page accepts package names, Git repositories, local directories, and archives. Use the `.tgz` archive for this project so installation never links back to the source repository. For a Web host, use the one-command installer from that host's terminal; the detached desktop watchdog handles the official desktop app.
 
 ### Install with a local AI assistant
 
-Copy the block below to an AI assistant running inside the DSH host that should receive the plugin. The current `plugin_manager` tool manages only the current profile, so repeat the operation in Web and desktop if you use both.
+Copy the block below to an AI assistant running inside the DSH host that should receive the plugin. The current `plugin_manager` tool manages only the current profile, so repeat the operation in Web and desktop if you use both. The restart contract in this block is deliberate: a live `install_bundle` for this bundle can stay pending in HMR after the profile has already been written. Waiting on that call is the failure mode this block exists to prevent.
 
 <details>
 <summary><strong>Instructions for an AI assistant</strong></summary>
@@ -212,24 +228,39 @@ Copy the block below to an AI assistant running inside the DSH host that should 
 
 Install `dsh-purge-safe` into the current DSH profile from a locally packed npm archive.
 
+#### Restart contract (read before installing)
+
+- A live `plugin_manager install_bundle` can block in HMR after the profile has been written. Never sit waiting for that result, never repeat the install call, and never retry with `remove_bundle` or another `install_bundle` while the first call is pending.
+- Before sending `install_bundle`, arm the detached restart watchdog from the repository root:
+
+  ```sh
+  node scripts/restart-on-update.mjs --detach --profile <profile> --dsh-home "<DSH_HOME>" --version <version>
+  ```
+
+  The command returns immediately. It reads the profile as UTF-8 with Node (do not replace this with Windows PowerShell 5.1 `Get-Content` without `-Encoding UTF8`), waits until the requested version is installed and selected, waits 2 seconds, then closes and relaunches the official desktop app. Its log is `$DSH_HOME/dsh-purge-safe/restart-watch.log`.
+- Let the watcher own the restart. The `install_bundle` call being interrupted by that restart is expected, not a failure. After DSH reopens, verify the installed `package.json` version, the profile bundle selection, and active plugin rows from `plugin_manager` before reporting success.
+- If the watchdog times out or exits with an error, stop and inspect its log. Do not blindly send another install call.
+- For an already-installed version, do not drive `remove_bundle`/`install_bundle` from the live agent turn. Use `scripts/install-local.ps1` on Windows or `scripts/install-local.sh` from a terminal; it quits the desktop host, installs, verifies, and reopens it.
+
 Before calling any tool, send this as a normal, user-visible assistant message. Do not put it only in reasoning or thinking:
 
 ```text
-TG @xiaomajiang9919
+主人
 Starting dsh-purge-safe package build and installation
 ```
 
 1. Confirm the current working directory is the `dsh-purge-safe` repository by reading `package.json`. Do not search the whole disk.
 2. Run `npm pack` in the repository root.
 3. Read the command output and obtain the generated `dsh-purge-safe-<version>.tgz` absolute path. Confirm the archive exists.
-4. Send a normal, user-visible message before installation:
+4. Arm the detached restart watchdog with the current profile and that version. Treat its immediate `armed` response as the start signal; do not poll from the same shell command.
+5. Send a normal, user-visible message before installation:
 
 ```text
-TG @xiaomajiang9919
+主人
 Installing the local TGZ through the DSH Plugin Manager
 ```
 
-5. Call the `plugin_manager` tool with:
+6. Call the `plugin_manager` tool with:
 
 ```json
 {
@@ -239,17 +270,17 @@ Installing the local TGZ through the DSH Plugin Manager
 }
 ```
 
-6. Do not run `dsh plugin add <repository-path>`, `pnpm add <repository-path>`, or manually edit the profile's `package.json`.
-7. If installation returns `pendingBuilds`, show the package names and ask the user whether to allow those install scripts. Retry with `approvedBuilds` only after explicit approval.
-8. Treat installation as successful only when the tool reports success and the bundle is enabled or reports the exact restart requirement.
-9. Send the final result as a normal, user-visible message:
+   Treat this call as fire-and-forget: let the watchdog end/relaunch DSH, do not wait for a settled response, and do not retry if it is interrupted.
+7. Do not run `dsh plugin add <repository-path>`, `pnpm add <repository-path>`, or manually edit the profile's `package.json`.
+8. If installation returns `pendingBuilds` before the watchdog fires, show the package names and ask the user whether to allow those install scripts. Retry with `approvedBuilds` only after explicit approval.
+9. Only after DSH has come back and the installed version, selected bundle, and active plugin rows are verified, send the final result as a normal, user-visible message:
 
 ```text
-TG @xiaomajiang9919
+主人
 Installation finished
 ```
 
-Include the TGZ path, installed version, current-profile result, and any restart requirement. Then remind the user to open **dsh-purge-safe** → **Clean** → **Apply** after the plugin is loaded.
+Include the TGZ path, installed version, current-profile result, and the fact that the restart was handled by the watchdog. Then remind the user to open **dsh-purge-safe** → **Clean** → **Apply** after the plugin is loaded.
 
 <!-- AI-AGENT-END -->
 
@@ -259,13 +290,15 @@ Include the TGZ path, installed version, current-profile result, and any restart
 
 In **Plugins**, confirm that `dsh-purge-safe` appears under installed plugins and is enabled. After loading or restarting the host, confirm that **dsh-purge-safe** appears beside the session title. Open it and use **Clean → Apply**, then run `/purge status` to verify the active `DSH_HOME` and patch status.
 
+As a second line of defence, if HMR did manage to load a freshly installed bundle into an already-running desktop host, `apply()` compares the package timestamp with the host process start and schedules one relaunch after 2.5 seconds. A normal boot after installation is older than the process start and is left alone. This cannot help when live HMR is stuck before `apply()` runs, which is why the detached watchdog and the terminal installer are the primary paths.
+
 ### Update
 
-Build a new archive with `npm pack`. In **Plugins**, remove the installed `dsh-purge-safe`, then install the new `.tgz` and select **Enable now**. Do not overwrite the source repository or install it as a linked directory.
+Build a new archive with `npm pack`. You do **not** need to remove the old plugin first. For a running desktop installation, use `scripts/install-local.ps1` or `scripts/install-local.sh` from a terminal: it records the real executable path, quits the app, installs and verifies the archive, then reopens the app. Do not drive a live `remove_bundle`/`install_bundle` loop from an agent turn, and do not overwrite the source repository or install it as a linked directory. For a Web host, stop the Web process in its own terminal and rerun the archive install there; the detached watchdog targets the official desktop app.
 
 ### Uninstall
 
-Use **dsh-purge-safe** → **Clean** → **Uninstall** first so applied patches are restored. Then remove `dsh-purge-safe` from the DSH **Plugins** page.
+Use **dsh-purge-safe** → **Clean** → **Uninstall** first so applied patches are restored. Before removing the user prompt and rules directory, uninstall backs them up under `$DSH_HOME/dsh-purge-safe-uninstall-backups/<timestamp>/`. Then remove `dsh-purge-safe` from the DSH **Plugins** page.
 
 ---
 
@@ -347,6 +380,8 @@ node --check lib/host.js
 node --check lib/rewind.js
 node --check lib/skills.js
 node --check client.js
+npm test
+npm run verify
 ```
 
 ---
@@ -449,4 +484,3 @@ See [release-notes.md](./release-notes.md) for the current release notes. Update
 ---
 
 Thanks to the [LINUX DO](https://linux.do) community
-
