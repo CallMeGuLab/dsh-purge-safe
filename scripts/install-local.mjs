@@ -48,6 +48,7 @@ const explicitDsh = takeOption('--dsh', process.env.DSH_INSTALL_CLI || '')
 const keepTgz = argv.includes('--keep-tgz')
 const noRestart = argv.includes('--no-restart')
 const allowRunning = argv.includes('--allow-running')
+let capturedDesktopExe = ''
 
 function profileDir(profile) {
   return path.join(dshHome, 'profiles', profile)
@@ -110,12 +111,37 @@ function waitUntilStopped(profile, timeoutMs = 15000) {
   return !runningTarget(profile)
 }
 
+function findRunningDesktopExecutable() {
+  if (process.platform === 'darwin') {
+    const bundled = '/Applications/DeepSeek Harness.app'
+    return fs.existsSync(bundled) ? bundled : ''
+  }
+  if (process.platform !== 'win32') return ''
+  const script =
+    "$ErrorActionPreference='SilentlyContinue';" +
+    "$p=Get-CimInstance Win32_Process -Filter \"Name='DeepSeek Harness.exe'\" | Sort-Object CreationDate | Select-Object -First 1 -ExpandProperty ExecutablePath;" +
+    "if($p){[Console]::Out.Write($p)}"
+  try {
+    const result = spawnSync('powershell.exe', [
+      '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-Command', script,
+    ], { encoding: 'utf8', windowsHide: true, timeout: 15000 })
+    const found = String(result.stdout || '').trim()
+    if (found && fs.existsSync(found)) return found
+  } catch { /* fall back to standard locations */ }
+  return ''
+}
+
 function stopDesktopHost() {
+  capturedDesktopExe = findRunningDesktopExecutable() || capturedDesktopExe
   console.log('Desktop host is running; quitting it before installation...')
   if (process.platform === 'darwin') {
     spawnSync('osascript', ['-e', 'tell application "DeepSeek Harness" to quit'], { stdio: 'ignore' })
   } else if (process.platform === 'win32') {
     spawnSync('taskkill', ['/IM', 'DeepSeek Harness.exe'], { stdio: 'ignore', windowsHide: true })
+    if (!waitUntilStopped('desktop', 7000)) {
+      console.log('Desktop host did not close gracefully; forcing shutdown...')
+      spawnSync('taskkill', ['/IM', 'DeepSeek Harness.exe', '/F', '/T'], { stdio: 'ignore', windowsHide: true })
+    }
   } else {
     spawnSync('pkill', ['-TERM', '-f', 'DeepSeek Harness|dsh-desktop-host'], { stdio: 'ignore' })
   }
@@ -132,9 +158,11 @@ function startDesktopHost() {
   }
   if (process.platform === 'win32') {
     const candidates = [
+      capturedDesktopExe,
       process.env.DSH_DESKTOP_EXE,
       process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA, 'Programs', 'DeepSeek Harness', 'DeepSeek Harness.exe'),
       process.env.ProgramFiles && path.join(process.env.ProgramFiles, 'DeepSeek Harness', 'DeepSeek Harness.exe'),
+      process.env['ProgramFiles(x86)'] && path.join(process.env['ProgramFiles(x86)'], 'DeepSeek Harness', 'DeepSeek Harness.exe'),
     ].filter(Boolean)
     const executable = candidates.find(candidate => fs.existsSync(candidate))
     if (!executable) {
@@ -192,7 +220,7 @@ function packArchive() {
 }
 
 function installProfile(invocation, profile, archive) {
-  console.log(`\nTG @xiaomajiang9919`)
+  console.log(`\nInstalling dsh-purge-safe`)
   console.log(`Installing profile: ${profile}`)
   const args = [...invocation.prefix, 'plugin', '--profile', profile, 'add', archive]
   run(invocation.command, args, { shell: invocation.shell })
@@ -220,7 +248,7 @@ function verifyProfile(profile) {
   return { profile, dependency, version: installed.version }
 }
 
-console.log('TG @xiaomajiang9919')
+console.log('dsh-purge-safe')
 console.log('Building dsh-purge-safe local package')
 
 const profiles = existingProfiles()
@@ -261,7 +289,7 @@ try {
   if (restartDesktop && !completed) startDesktopHost()
 }
 
-console.log('\nTG @xiaomajiang9919')
+console.log('\ndsh-purge-safe')
 console.log('Installation and verification finished')
 for (const result of results) {
   console.log(`- ${result.profile}: dsh-purge-safe@${result.version} (${result.dependency})`)

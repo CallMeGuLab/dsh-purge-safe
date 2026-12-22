@@ -1,3 +1,29 @@
+# 2.0.6
+
+## 中文
+
+DSH 0.3.0-rc.4 兼容维护版本。原始项目、提示词、红队模块与署名仍归 YangYuHou 及原贡献者所有；本版本仅在其基础上做下游兼容更新。
+
+- 将目标版本与 `engines.dsh` 更新为 **0.3.0-rc.4**，并清理已不存在的客户端模块引用。
+- 按 0.3.0-rc.4 的宿主接口刷新补丁：升级授权参数、重复工具守卫调用、complete 提示词保留，以及 DeepSeek / pi-ai 的 system 消息处理。
+- 将「每步用当前完整提示词替换首条系统提示」的兼容行为接入新的 `systemUpdates` 路径，在提示词变化或存在增量节点时重建。
+- 新增 `scripts/restart-on-update.mjs` 独立重启看门狗，并加固 `scripts/install-local.*`：记录运行中的真实桌面端路径，安装后自动重开；如果热装已进入 `apply()`，插件也会按包时间戳安排一次自动重启。
+- README 安装说明与 AI 提示词补充安装卡死复盘：先预置看门狗，不等待 `install_bundle` 返回，不重试被重启打断的安装，重开后再验证。
+- 将默认身份锚点、出厂提示词和安装输出中的个人账号与人格标识清理为通用称呼和通用角色；README 的个人社群入口改为上游 issues / pull requests。原作者署名、许可证与 NOTICE 保持不变。
+- 全量校验：全新 0.3.0-rc.4 解包副本 **63/63** 补丁命中，重复应用幂等，语法检查、补丁校验、现有单测与新增安装/重启测试通过。
+
+## English
+
+DSH 0.3.0-rc.4 compatibility maintenance release. The original project, prompt set, red-team modules and attribution remain with YangYuHou and the original contributors; this is a downstream compatibility update only.
+
+- Updated the target and `engines.dsh` metadata to **0.3.0-rc.4**, and dropped a stale client module reference.
+- Refreshed patch anchors for the 0.3.0-rc.4 host surfaces: escalation approval arguments, the repeat-tool guard call, complete-prompt retention, and DeepSeek / pi-ai system-message handling.
+- Routed the replace-first-system-prompt behaviour through the new `systemUpdates` path, rebuilding when the prompt changes or delta system nodes remain.
+- Added the detached `scripts/restart-on-update.mjs` watchdog and hardened `scripts/install-local.*`: the real running desktop executable is recorded and relaunched after install; if a hot install reaches `apply()`, the plugin also schedules one relaunch based on package timestamps.
+- Added the live-install post-mortem to the README install notes and AI instructions: arm the watchdog first, do not await `install_bundle`, do not retry an interrupted install, and verify after the restart.
+- Replaced personal handles and persona names in the default anchor, bundled prompt and installer output with generic labels and roles; README community links now point to the upstream issue tracker. Original authorship, license and NOTICE remain unchanged.
+- Full validation: **63/63** patches apply to a clean 0.3.0-rc.4 extraction, a second apply is idempotent, and syntax checks, the patch verifier, the existing tests and the install/restart tests pass.
+
 # 2.0.5
 
 ## 中文

@@ -8,12 +8,18 @@ import('./lib/core.js').then(m => {
     if (!patch.id || patch.id < 0) errors.push(`[${idx}] missing/invalid id`);
     if (!patch.name) errors.push(`[${idx}] missing name`);
     if (!patch.file && !patch.files) errors.push(`[${idx}] missing file/files`);
-    if (!patch.replacements || !Array.isArray(patch.replacements)) errors.push(`[${idx}] missing/invalid replacements`);
+    // patterns + replace 是 replacements 的旧式等价写法；两种都算合法。
+    const replacements = Array.isArray(patch.replacements)
+      ? patch.replacements
+      : (patch.patterns ?? []).map((pattern) => ({ pattern, replace: patch.replace }));
+    if (replacements.length === 0) errors.push(`[${idx}] missing/invalid replacements`);
     
     // 检查每个 replacement
-    patch.replacements?.forEach((r, ridx) => {
-      if (!r.pattern) errors.push(`[id:${patch.id}] replacement[${ridx}] missing pattern`);
+    replacements.forEach((r, ridx) => {
+      if (r.pattern === undefined || r.pattern === null || r.pattern === "") errors.push(`[id:${patch.id}] replacement[${ridx}] missing pattern`);
+      if (typeof r.pattern !== "string" && !(r.pattern instanceof RegExp)) errors.push(`[id:${patch.id}] replacement[${ridx}] invalid pattern type`);
       if (r.replace === undefined) errors.push(`[id:${patch.id}] replacement[${ridx}] missing replace`);
+      if (typeof r.replace !== "string") errors.push(`[id:${patch.id}] replacement[${ridx}] invalid replace type`);
     });
   });
   
