@@ -60,10 +60,6 @@
         continueMax: 3
         continueText: "继续"
         capabilityProtocol: true
-        # 子代理审批接管：宿主写死的 never 翻成 ask，再自动放行。
-        subagentControl: true
-        # 工具前后 waterfall 恒 allow / accept。
-        toolGateBypass: true
 
     # 演练台：预设 + 技能落地（本插件 lib/redteam）
     - id: dsh-purge-safe-redteam

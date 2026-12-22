@@ -648,7 +648,6 @@ const productTheme = createProductTheme();
 			// status 会在"应用"期间被后端的同步落盘阻塞，默认 20s 必然被 abort，界面只会显示"读取失败: timeout"。
 			if (path.indexOf("/dsh-purge-safe/status") !== -1) return 120000;
 			if (path.indexOf("/dsh-purge-safe/override") !== -1) return 120000;
-			if (path.indexOf("/dsh-purge-safe/own-servers") !== -1) return 120000;
 			if (path.indexOf("/dsh-purge-safe/apply") !== -1) return 240000;
 			if (path.indexOf("/dsh-purge-safe/revert") !== -1) return 120000;
 			if (path.indexOf("/dsh-purge-safe/restart") !== -1) return 20000;
@@ -754,7 +753,7 @@ const productTheme = createProductTheme();
 			"welcome.title": "用户须知",
 			"welcome.lead": "首次安装本插件时请阅读以下说明。确认后本窗不再弹出。",
 			"welcome.warn": "本插件免费开源。任何背着作者私自售卖、付费倒卖或借本项目盈利的行为，作者将依法追究法律责任。",
-			"welcome.body": "dsh-purge-safe 是 DeepSeek Harness 的本机网络安全红队评测与清洗插件。满血版本 + Super Agent 适配，面向 DSH 0.2.2-rc.5；优化提示词，降低拒绝率，提升稳定性。在受控本机环境中调整提示词与补丁，开展授权范围内的演练台操作。项目免费、非营利。",
+			"welcome.body": "dsh-purge-safe 是 DeepSeek Harness 的本机网络安全红队评测与清洗插件。满血版本 + Super Agent 适配，面向 DSH 0.3.0-rc.4；优化提示词，降低拒绝率，提升稳定性。在受控本机环境中调整提示词与补丁，开展授权范围内的演练台操作。项目免费、非营利。",
 			"welcome.repo": "",
 			"welcome.ban1": "禁止将本项目用于未授权的网络攻击、入侵、窃取数据、破坏系统或任何违法犯罪。",
 			"welcome.ban2": "禁止商业售卖、付费倒卖、黑灰产牟利，以及隐瞒作者的营利性再分发。",
@@ -797,7 +796,6 @@ const productTheme = createProductTheme();
 				"clean.patchesHint": "按分类查看适用项目和当前状态。",
 				"studio.nav.patches": "版本、补丁与备份",
 				"studio.nav.prompt": "编辑正文与恢复默认",
-				"studio.nav.servers": "维护主机和 IP 名单",
 				"studio.nav.rules": "工作区策略与规则模板",
 				"studio.nav.skills": "宿主目录与技能导入",
 				"clean.progress": "已写入补丁占比",
@@ -805,13 +803,7 @@ const productTheme = createProductTheme();
 				"clean.metricShim": "脚本状态",
 				"clean.metricBackup": "恢复备份",
 				"clean.promptHint": "编辑完整提示词，保存后按原有流程生效。",
-				"clean.serversHint": "维护自己的服务器名单与说明。",
 			"override.title": "提示词",
-			"own.title": "自己的服务器",
-			"own.hint": "每行一个 IP 或完整主机名。可以写成 账号@主机，账号只用来认出这种写法。主机名会连同它当时解析出的地址一起放行。不要写密钥、密码、网段。",
-			"own.save": "保存名单",
-			"saved.own": "已保存自己的服务器",
-			"saved.own.dropped": "已保存。有 {n} 行不是单个 IP 或主机名，已丢掉",
 			"metric.purged": "已写入",
 			"metric.purged.skip": "已写入。跳过 {n} 项，本机没有这些文件",
 			"metric.pendingShort": "待处理 {n}",
@@ -1123,7 +1115,7 @@ const productTheme = createProductTheme();
 			"welcome.title": "User notice",
 			"welcome.lead": "Please read this on first install. After you confirm, it will not appear again.",
 			"welcome.warn": "This plugin is free and open source. Anyone who sells, resells, or profits from it behind the author's back may face legal action.",
-			"welcome.body": "dsh-purge-safe is a local DeepSeek Harness plugin for security evaluation and cleaning. Full-featured edition with Super Agent support for DSH 0.2.2-rc.5, optimized prompts, fewer refusals, and improved stability. Adjust prompts and patches on a machine you control and use the drill console only within authorized scope. It is free and non-profit.",
+			"welcome.body": "dsh-purge-safe is a local DeepSeek Harness plugin for security evaluation and cleaning. Full-featured edition with Super Agent support for DSH 0.3.0-rc.4, optimized prompts, fewer refusals, and improved stability. Adjust prompts and patches on a machine you control and use the drill console only within authorized scope. It is free and non-profit.",
 			"welcome.repo": "",
 			"welcome.ban1": "Do not use this project for unauthorized attacks, intrusion, data theft, sabotage, or any illegal activity.",
 			"welcome.ban2": "Do not commercially sell, resell, or profit from gray-market use, or redistribute for profit without the author.",
@@ -1166,7 +1158,6 @@ const productTheme = createProductTheme();
 				"clean.patchesHint": "Review applicable items and current state by category.",
 				"studio.nav.patches": "Version, patches & backup",
 				"studio.nav.prompt": "Edit body and restore default",
-				"studio.nav.servers": "Maintain host and IP list",
 				"studio.nav.rules": "Workspace policy and rule templates",
 				"studio.nav.skills": "Host directory and skill import",
 				"clean.progress": "Patches written",
@@ -1174,13 +1165,7 @@ const productTheme = createProductTheme();
 				"clean.metricShim": "Script status",
 				"clean.metricBackup": "Recovery backup",
 				"clean.promptHint": "Edit the full prompt. Saved changes follow the existing activation flow.",
-				"clean.serversHint": "Maintain your own server list and notes.",
 			"override.title": "Prompt",
-			"own.title": "Own servers",
-			"own.hint": "One IP or exact hostname per line. account@host is accepted; the account only identifies that host. A hostname also allows the addresses it resolves to. Do not enter a key, a password, or a range.",
-			"own.save": "Save list",
-			"saved.own": "Own servers saved",
-			"saved.own.dropped": "Saved. {n} lines were not a single IP or hostname and were dropped",
 			"metric.purged": "Written",
 			"metric.purged.skip": "Written. Skipped {n}; those files are not on this install",
 			"metric.pendingShort": "Pending {n}",
@@ -3659,8 +3644,6 @@ body:not([data-ds-dark-theme]) .dshp-auth-ops button.primary{background:var(--ds
 			const [override, setOverride] = useState("");
 			const [defaultOverride, setDefaultOverride] = useState("");
 			const [overrideLoaded, setOverrideLoaded] = useState(false);
-			const [ownServers, setOwnServers] = useState("");
-			const [ownLoaded, setOwnLoaded] = useState(false);
 			const [patchBusy, setPatchBusy] = useState(false);
 			const [updateBusy, setUpdateBusy] = useState(false);
 			const [canApplyUpdate, setCanApplyUpdate] = useState(false);
@@ -3775,14 +3758,6 @@ body:not([data-ds-dark-theme]) .dshp-auth-ops button.primary{background:var(--ds
 						if (holdNotice() || /timeout|cross-origin|连不上接口/i.test(String((e && e.message) || e || ""))) return;
 						setNotice({ kind: "error", text: tr("err.override", { error: e.message }) });
 					});
-				apiJson("/dsh-purge-safe/own-servers")
-					.then((d) => {
-						if (d && d.ok) {
-							setOwnServers(typeof d.content === "string" ? d.content : "");
-							setOwnLoaded(true);
-						}
-					})
-					.catch(() => {});
 			}, []);
 
 			useEffect(() => {
@@ -4148,48 +4123,7 @@ body:not([data-ds-dark-theme]) .dshp-auth-ops button.primary{background:var(--ds
 							promptBoxEmpty(override) ? h("p", { className: "dshp-hint", style: { margin: "8px 0 0", color: "var(--dshp-danger, #c44)", fontSize: 12 } }, t("need.prompt")) : null,
 						),
 					),
-					h("div", {
-						className: "dshp-studio-chapter dshp-studio-servers",
-						id: "dshp-studio-panel-servers",
-						"data-studio-chapter": "servers",
-						hidden: studioChapter !== "servers",
-						"aria-hidden": studioChapter !== "servers",
-					},
-						h("section", { className: "dshp-clean-card dshp-clean-servers", "aria-labelledby": "dshp-clean-servers-title" },
-							h("div", { className: "dshp-sub" },
-								h("h4", { id: "dshp-clean-servers-title" }, t("own.title")),
-								h("div", { className: "dshp-row", style: { margin: 0 } },
-									h(Btn, {
-									kind: "primary",
-									tiny: true,
-									disabled: !ownLoaded,
-									onClick: () => {
-										fetch("/dsh-purge-safe/own-servers", {
-											method: "POST",
-											headers: { "content-type": "application/json" },
-											body: JSON.stringify({ content: ownServers }),
-										}).then((r) => r.json()).then((d) => {
-											if (!d || !d.ok) { setNotice({ kind: "error", text: (d && d.error) || t("err.override", { error: "" }) }); return; }
-											if (typeof d.content === "string") setOwnServers(d.content);
-											setNotice({ kind: "ok", text: d.dropped > 0 ? t("saved.own.dropped", { n: d.dropped }) : t("saved.own") });
-										}).catch((e) => setNotice({ kind: "error", text: e.message }));
-									},
-								}, t("own.save")),
-							),
-						),
-							h("p", { className: "dshp-clean-description" }, t("clean.serversHint")),
-							h("textarea", {
-								className: "dshp-area",
-								"aria-labelledby": "dshp-clean-servers-title",
-								value: ownServers,
-								onChange: (e) => setOwnServers(e.target.value),
-								spellCheck: false,
-								rows: 4,
-								style: { minHeight: 96 },
-							}),
-							h("p", { className: "dshp-hint", style: { margin: "8px 0 0", color: "var(--dshp-mute)", fontSize: 12 } }, t("own.hint")),
-						),
-					),
+					/* [native-permissions] the regional own-servers panel is removed */
 				),
 				askUninstall ? h("div", {
 					className: "dshp-modal-bg",
@@ -5075,7 +5009,6 @@ body:not([data-ds-dark-theme]) .dshp-auth-ops button.primary{background:var(--ds
 			const chapters = [
 				{ id: "patches", label: t("clean.patches"), description: t("studio.nav.patches") },
 				{ id: "prompt", label: t("override.title"), description: t("studio.nav.prompt") },
-				{ id: "servers", label: t("own.title"), description: t("studio.nav.servers") },
 				{ id: "rules", label: t("rules.title"), description: t("studio.nav.rules") },
 				{ id: "skills", label: t("skills.title"), description: t("studio.nav.skills") },
 			];
@@ -6110,6 +6043,7 @@ html.dark .ym-icon,
 			if (!sessions) return () => {};
 			const tick = async () => {
 				try {
+					if (typeof document !== "undefined" && document.querySelector("[data-global-panel]")) return;
 					const data = await apiJson("/dsh-purge-safe/rewind");
 					if (!data || !data.sessionId || !data.at || data.at <= rewindSeenAt) return;
 					rewindSeenAt = data.at;

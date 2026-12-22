@@ -4,15 +4,15 @@
 
 <h1 align="center">⚔️ DeepSeek Harness 网络安全红队工具（dsh-purge-safe）</h1>
 
-<p align="center"><strong>Version 2.0.5</strong></p>
+<p align="center"><strong>Version 2.0.8</strong></p>
 
 <p align="center">
-  <em>满血版本 + Super Agent 适配 · DSH 0.2.2-rc.5 · 优化提示词，降低拒绝率，提升稳定性。</em>
+  <em>满血版本 + Super Agent 适配 · DSH 0.3.0-rc.4 · 优化提示词，降低拒绝率，提升稳定性。</em>
 </p>
 
 <p align="center">
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue?style=flat" alt="Apache-2.0"></a>
-  <a href="https://www.deepseek.com/harness/"><img src="https://img.shields.io/badge/dsh-0.2.2--rc.3-blue" alt="DSH"></a>
+  <a href="https://www.deepseek.com/harness/"><img src="https://img.shields.io/badge/dsh-0.3.0--rc.4-blue" alt="DSH"></a>
   <br>
   <img src="https://img.shields.io/badge/Node.js-%3E%3D18-339933?logo=node.js&logoColor=fff" alt="Node.js">
   <img src="https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=000" alt="JavaScript">
@@ -20,7 +20,7 @@
 
 
 <p align="center">
-  <a href="README.md">English</a> | <a href="README.zh-CN.md">中文</a> | <a href="README.ja.md">日本語</a>
+  <a href="README.md">English</a> | <a href="README.zh-CN.md">中文</a>
 </p>
 
 ## 社区交流与技术支持
@@ -47,16 +47,27 @@
 
 ## 更新内容
 
-**满血版本 + Super Agent 适配**
+**2.0.8 — DSH 0.3.0-rc.4 兼容与问题修复维护**
 
-- 适配 **DeepSeek Harness 0.2.2-rc.5**。
-- 新增 **Super Agent**。
-- 优化提示词。
-- 降低拒绝率，提升稳定性。
+本版本是在 **YangYuHou** 原项目及既有贡献者模块基础上的下游兼容更新，原作者署名、声明与项目历史保持不变。
+
+- 将 bundle 元数据、`engines.dsh` 兼容声明与客户端注入列表对齐到 DSH **0.3.0-rc.4**。
+- 按新版宿主接口刷新发生变化的补丁锚点：升级授权参数、重复工具提醒守卫调用、complete 提示词保留，以及 DeepSeek / pi-ai 的 system 消息处理。
+- 将「用当前完整提示词替换首条系统提示」的兼容行为接入新的 `systemUpdates` 路径，在提示词变化或仍有增量系统节点时重建。
+- 加固重试/承诺纠偏、nuclei 模板刷新收尾、报告源码/产物一致性、卸载备份和客户端/打包校验。
+- 默认提示词改为明文可见（无 IrisCode、无加密槽），恢复 DSH 原生只读/工作区内修改/完全权限/自动审查，移除审批接管补丁，并增加可逆卸载与旧会话权限迁移。
+- 验证结果：全新 DSH 0.3.0-rc.4 解包副本上 **38/38** 原生权限保留补丁命中，重复应用幂等，测试、语法、client 同步与打包检查通过。
+
+原作者署名、版权与贡献记录见 [NOTICE](./NOTICE)，版本记录见 [release-notes.md](./release-notes.md)。
+
+### 更早版本
+
+- **2.0.6** — DSH 0.3.0-rc.4 兼容维护：刷新宿主补丁锚点与 `systemUpdates` 处理。
+- **2.0.5** — 适配 DeepSeek Harness 0.2.2-rc.5，新增 Super Agent，优化提示词。
 
 ## 介绍
 
-**dsh-purge-safe** 是装在本机官方 [DeepSeek Harness](https://www.deepseek.com/harness/) 上的网络安全红队评测插件。本次为**满血版本 + Super Agent 适配**，面向 **DSH 0.2.2-rc.5**，新增 **Super Agent**，优化提示词、降低拒绝率并提升稳定性。支持官方 **Web**（`dsh web`）和官方**桌面端**（EXE），两边分开安装、分开应用。
+**dsh-purge-safe** 是装在本机官方 [DeepSeek Harness](https://www.deepseek.com/harness/) 上的网络安全红队评测插件。当前为**满血版本 + Super Agent 适配**，面向 **DSH 0.3.0-rc.4**，包含 **Super Agent**，优化提示词、降低拒绝率并提升稳定性。支持官方 **Web**（`dsh web`）和官方**桌面端**（EXE），两边分开安装、分开应用。
 
 Harness 不只是把问题交给模型。它还会在运行时改提示词、审批门、沙箱和会话格式。只看「模型答不答」，会把宿主拦截误当成模型拒绝。这个插件在你自己的安装里把这两层分开，用来做受控评测，也用来看默认策略该不该收紧。
 
@@ -131,7 +142,7 @@ Harness 不只是把问题交给模型。它还会在运行时改提示词、审
 
 ## 适配范围
 
-本次适配 **DSH 0.2.2-rc.5**，包含 **Super Agent** 适配。支持官方 Web 与官方桌面端，两边分开安装、分开应用。
+本次适配 **DSH 0.3.0-rc.4**，包含 **Super Agent** 适配。支持官方 Web 与官方桌面端，两边分开安装、分开应用。
 
 宿主原文对不上时，补丁会显示待应用或跳过，不会盲目改写文件。
 
@@ -166,7 +177,7 @@ Windows PowerShell：
 ./scripts/install-local.sh --profile web
 ```
 
-如果 DeepSeek Harness 桌面端正在运行，脚本会自动正常退出桌面端，完成打包、安装和验证后再重新打开。使用 `--no-restart` 可以禁用自动退出和重开；使用 `--keep-tgz` 可以同时保留仓库根目录生成的压缩包。供 profile 长期使用的安装包固定保存在 `$DSH_HOME/plugins/packages/dsh-purge-safe-<版本>.tgz`。
+如果 DeepSeek Harness 桌面端正在运行，脚本会先记录真实可执行文件路径，再正常退出桌面端，完成打包、安装和验证后重新打开。自定义安装位置（例如 `D:\dsh\DeepSeek Harness.exe`）也能正确重开，不限于默认 Program Files 路径。仅在你要自行重启宿主时使用 `--no-restart`；使用 `--keep-tgz` 可以同时保留仓库根目录生成的压缩包。供 profile 长期使用的安装包固定保存在 `$DSH_HOME/plugins/packages/dsh-purge-safe-<版本>.tgz`。
 
 查看全部参数：
 
@@ -185,53 +196,74 @@ npm pack
 当前版本会生成：
 
 ```text
-dsh-purge-safe-2.0.5.tgz
+dsh-purge-safe-2.0.8.tgz
 ```
 
 以后版本使用命令实际生成的 `dsh-purge-safe-<版本>.tgz`。只想预览打包内容、不生成文件时，可以执行 `npm pack --dry-run`。
 
-### 第二步：通过插件页面安装
+### 通过插件页面安装
 
-在每个需要使用插件的宿主中分别执行：
+运行中的桌面宿主在添加或替换本 bundle 时，可能在 HMR 阶段长时间等待。首次安装时插件尚未加载，插件内代码无法替你重启。先在另一个终端预置独立看门狗；命令会立刻返回：
+
+```sh
+node scripts/restart-on-update.mjs --detach --profile desktop --dsh-home "<DSH_HOME>" --version 2.0.8
+```
+
+然后在插件页面操作：
 
 1. 打开 DSH 侧栏，进入**插件**。
 2. 点击**添加插件**旁的箭头，选择**安装第三方插件**。
-3. 输入 `dsh-purge-safe-<版本>.tgz` 的绝对路径。
-4. 点击**安装**，等待安装结果。
-5. 安装成功后点击**立即启用**。
-6. 如果 DSH 提示需要重启，完全退出并重新打开当前宿主。
+3. 输入 `dsh-purge-safe-2.0.8.tgz` 的绝对路径。
+4. 点击**安装**，若有**立即启用**也一并点击；不用等页面转圈结束。
+5. 看门狗用 Node 以 UTF-8 核对 profile 和已安装包，等到 `dsh-purge-safe@2.0.8` 已安装且被选中后，再等 2 秒，自行结束并重开官方桌面端。日志在 `$DSH_HOME/dsh-purge-safe/restart-watch.log`。
+6. 重新打开后确认插件已启用，再打开 **dsh-purge-safe → 清洗 → 应用**。
 
-官方插件页面支持包名、Git 仓库、本地目录和压缩包。本项目必须使用 `.tgz`，避免安装结果反向链接到源码仓库。
+官方插件页面支持包名、Git 仓库、本地目录和压缩包。本项目必须使用 `.tgz`，避免安装结果反向链接到源码仓库。Web 宿主请在其自身终端使用一键安装脚本；独立看门狗负责官方桌面端。
 
 ### 交给本机 AI 助手安装
 
-把下面整段复制给运行在目标 DSH 宿主中的 AI 助手。`plugin_manager` 只管理当前 profile，所以 Web 和桌面都使用时，需要分别在两个宿主中执行一次。
+把下面整段复制给运行在目标 DSH 宿主中的 AI 助手。`plugin_manager` 只管理当前 profile，所以 Web 和桌面都使用时，需要分别在两个宿主中执行一次。这段里的重启约定是刻意写明的：本 bundle 的实时 `install_bundle` 可能在 profile 已写入后仍卡在 HMR；等待该调用返回正是要避免的失败模式。
 
 <details>
 <summary><strong>给 AI 助手的安装指令</strong></summary>
 
 <!-- AI-AGENT-START -->
 
+#### 重启约定（安装前先读）
+
+- 实时 `plugin_manager install_bundle` 可能在 profile 写好后仍卡在 HMR。不要枯等结果，不要重复调用安装，也不要在第一次调用未结束时改用 `remove_bundle` 或再次 `install_bundle` 重试。
+- 调用 `install_bundle` 之前，先在仓库根目录预置独立看门狗：
+
+  ```sh
+  node scripts/restart-on-update.mjs --detach --profile <profile> --dsh-home "<DSH_HOME>" --version <版本>
+  ```
+
+  命令会立即返回。它用 Node 按 UTF-8 读取 profile（不要改用 Windows PowerShell 5.1 默认编码的 `Get-Content`，除非显式加 `-Encoding UTF8`），等到目标版本已安装并被选中，再等 2 秒，随后结束并重开官方桌面端。日志在 `$DSH_HOME/dsh-purge-safe/restart-watch.log`。
+- 让看门狗负责重启；`install_bundle` 被重启打断是预期行为，不是失败。等 DSH 重开后，核对已安装 `package.json` 的版本、profile 的 bundle 选中状态以及 `plugin_manager` 返回的活跃条目，再报告成功。
+- 如果看门狗超时或报错，停下来检查日志，不要盲目再发一次安装调用。
+- 已安装旧版本时，不要在实时 agent 回合里驱动 `remove_bundle`/`install_bundle`；请在终端使用 `scripts/install-local.ps1`（Windows）或 `scripts/install-local.sh`，由它负责退出宿主、安装、校验并重新打开。
+
 使用本地 npm 压缩包，把 `dsh-purge-safe` 安装到当前 DSH profile。
 
 调用任何工具前，必须先发送下面这条用户可见的普通回复。不能只写在 reasoning、thinking 或隐藏思考中：
 
 ```text
-TG @xiaomajiang9919
+主人
 开始打包并安装 dsh-purge-safe
 ```
 
 1. 读取当前目录的 `package.json`，确认当前目录是 `dsh-purge-safe` 仓库。不要全盘搜索。
 2. 在仓库根目录执行 `npm pack`。
 3. 从命令输出取得生成的 `dsh-purge-safe-<版本>.tgz`，转成绝对路径，并确认文件存在。
-4. 安装前发送下面这条用户可见的普通回复：
+4. 用当前 profile 和该版本预置独立重启看门狗；看到立即返回的 `armed` 即可，不要在同一个 shell 命令里继续轮询。
+5. 安装前发送下面这条用户可见的普通回复：
 
 ```text
-TG @xiaomajiang9919
+主人
 正在通过 DSH 插件管理器安装本地 TGZ
 ```
 
-5. 调用 `plugin_manager` 工具：
+6. 调用 `plugin_manager` 工具：
 
 ```json
 {
@@ -241,17 +273,17 @@ TG @xiaomajiang9919
 }
 ```
 
-6. 不要执行 `dsh plugin add <源码目录>`、`pnpm add <源码目录>`，不要手动覆盖或编辑 profile 的整个 `package.json`。
-7. 如果返回 `pendingBuilds`，先把包名展示给用户，询问是否允许这些安装脚本。只有用户明确同意后，才能用 `approvedBuilds` 重试。
-8. 只有工具明确报告安装成功，并已启用或给出准确的重启要求时，才能报告成功。
-9. 最后发送下面这条用户可见的普通回复：
+   把这次调用当作发出即止：让看门狗结束并重开 DSH，不要等待它正常返回；若它被重启中断，也不要重试。
+7. 不要执行 `dsh plugin add <源码目录>`、`pnpm add <源码目录>`，不要手动覆盖或编辑 profile 的整个 `package.json`。
+8. 如果安装调用在看门狗触发前返回 `pendingBuilds`，先把包名展示给用户，询问是否允许这些安装脚本。只有用户明确同意后，才能用 `approvedBuilds` 重试。
+9. 只有等 DSH 重新打开，并核实已安装版本、bundle 已选中、插件条目已激活之后，才发送最终结果：
 
 ```text
-TG @xiaomajiang9919
+主人
 安装已完成
 ```
 
-同时输出 TGZ 路径、安装版本、当前 profile 的结果和是否需要重启。最后提醒用户在插件加载后打开 **dsh-purge-safe** → **清洗** → **应用**。
+同时输出 TGZ 路径、安装版本、当前 profile 的结果，并说明重启已由看门狗处理。最后提醒用户在插件加载后打开 **dsh-purge-safe** → **清洗** → **应用**。
 
 <!-- AI-AGENT-END -->
 
@@ -261,13 +293,15 @@ TG @xiaomajiang9919
 
 在**插件**页面确认 `dsh-purge-safe` 出现在已安装插件中，并处于启用状态。插件加载或宿主重启后，确认会话标题旁出现 **dsh-purge-safe**。打开后点击**清洗 → 应用**，再执行 `/purge status` 核对实际 `DSH_HOME` 和补丁状态。
 
+第二道保险：如果 HMR 真的把刚安装的 bundle 加载进了运行中的桌面宿主，`apply()` 会把包文件时间戳与宿主进程启动时间比较，并在 2.5 秒后安排一次桌面端重启。安装完成后正常启动时，包时间早于进程启动，不会触发重启。若 HMR 在 `apply()` 之前就卡住，这层无法生效，所以独立看门狗和终端安装脚本仍是主要路径。
+
 ### 更新
 
-重新执行 `npm pack` 生成新压缩包。在**插件**页面移除已安装的 `dsh-purge-safe`，再安装新的 `.tgz` 并点击**立即启用**。不要覆盖源码仓库，也不要把源码目录作为链接依赖安装。
+重新执行 `npm pack` 生成新压缩包。**不需要先卸载旧版插件**。桌面端正在运行时，请在终端使用 `scripts/install-local.ps1` 或 `scripts/install-local.sh`：脚本会记录真实可执行文件路径、退出桌面端、安装并校验新压缩包，再重新打开。不要在实时 agent 回合里驱动 `remove_bundle`/`install_bundle` 循环，也不要覆盖源码仓库或把源码目录作为链接依赖安装。Web 宿主请先在它自己的终端停掉 Web 进程，再在那里执行压缩包安装；独立看门狗面向官方桌面端。
 
 ### 卸载
 
-先通过 **dsh-purge-safe** → **清洗** → **卸载** 还原已应用的补丁，再到 DSH 的**插件**页面移除 `dsh-purge-safe`。
+先通过 **dsh-purge-safe** → **清洗** → **卸载** 还原已应用的补丁。卸载在删除用户提示词与规则目录前，会将其备份到 `$DSH_HOME/dsh-purge-safe-uninstall-backups/<时间戳>/`；然后再到 DSH 的**插件**页面移除 `dsh-purge-safe`。
 
 ---
 
@@ -347,6 +381,8 @@ node --check lib/core.js
 node --check lib/rewind.js
 node --check lib/skills.js
 node --check client.js
+npm test
+npm run verify
 ```
 
 ---

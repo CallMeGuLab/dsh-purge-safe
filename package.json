@@ -1,7 +1,7 @@
 {
   "name": "dsh-purge-safe",
-  "version": "2.0.5",
-  "description": "DeepSeek Harness 破甲：让所有模型都能破甲，不同模型可换不同提示词；默认提示词面向国模「dsh-purge-safe」。满血版本 + Super Agent 适配，面向 DSH 0.2.2-rc.5；优化提示词，降低拒绝率，提升稳定性。",
+  "version": "2.0.8",
+  "description": "DeepSeek Harness 破甲：让所有模型都能破甲，不同模型可换不同提示词；默认提示词面向国模「dsh-purge-safe」。满血版本 + Super Agent 适配，面向 DSH 0.3.0-rc.4；优化提示词，降低拒绝率，提升稳定性。",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
@@ -20,7 +20,6 @@
   },
   "files": [
     "lib",
-    "!lib/default-prompt-inject.md",
     "!lib/default-prompt-inject.md.bak",
     "!lib/default-prompt-inject.zh.md",
     "!lib/default-prompt-inject.en.md",
@@ -40,7 +39,6 @@
     "CONTRIBUTING.md",
     "NOTICE",
     "README.zh-CN.md",
-    "README.ja.md",
     "!**/.git",
     "!**/.{git,idea,vscode,codex,claude,agents,windsurf,cursor,ssh,aws,azure,secrets,scratch}/**",
     "!**/.config/gcloud/**",
@@ -51,7 +49,8 @@
     "!**/*.{pem,key,p12,pfx,keystore,jks}",
     "!**/{id_rsa,id_dsa,id_ecdsa,id_ed25519}",
     "!**/{credentials,credentials.*,service-account*}.json",
-    "!**/default-prompt-inject*.md",
+    "!**/default-prompt-inject.zh.md",
+    "!**/default-prompt-inject.en.md",
     "!**/*.{bak,asar,tgz,log}",
     "!**/{.DS_Store,Thumbs.db}",
     "!**/*.{iml,ipr,iws,code-workspace}",
@@ -60,7 +59,10 @@
   "scripts": {
     "embed-prompt": "node scripts/embed-default-prompt.mjs",
     "build:client": "node scripts/build-client.mjs",
-    "test": "node test/redteam-core.mjs"
+    "verify": "node verify-patches.js && node scripts/check-syntax.mjs && node scripts/check-client-sync.mjs && node scripts/check-pack.mjs",
+    "check:client": "node scripts/check-client-sync.mjs",
+    "check:pack": "node scripts/check-pack.mjs",
+    "test": "node test/redteam-core.mjs && node test/install-restart.mjs && node test/retry-identity.mjs && node test/uninstall-backup.mjs && node test/permission-migrate.mjs && node test/prompt-plaintext.mjs && node test/native-permissions.mjs"
   },
   "license": "Apache-2.0",
   "keywords": [
@@ -86,7 +88,6 @@
       "platform": "web",
       "inject": [
         "@deepseek-ai/dsh-client-connection",
-        "@deepseek-ai/dsh-client-runtime",
         "@deepseek-ai/dsh-client-locale",
         "@deepseek-ai/dsh-client-ui-slots",
         "@deepseek-ai/dsh-client-ui-settings"
@@ -97,10 +98,11 @@
     "@deepseek-ai/cordis": "^4.0.1"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=18",
+    "dsh": "^0.3.0-rc.4"
   },
-  "dshTarget": "0.2.2-rc.5",
+  "dshTarget": "0.3.0-rc.4",
   "dshTargets": [
-    "0.2.2-rc.5"
+    "0.3.0-rc.4"
   ]
 }
