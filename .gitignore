@@ -24,11 +24,9 @@ choirboy-prompt/
 _archive/
 频道推广手册/
 
-# 提示词原文只在本地维护，任何形式都不进仓库
-lib/default-prompt-inject.md
+# Default prompt is public plaintext and must be reviewable.
 lib/default-prompt-inject.zh.md
 lib/default-prompt-inject.en.md
-default-prompt-inject.md
 default-prompt-inject.zh.md
 default-prompt-inject.en.md
 
