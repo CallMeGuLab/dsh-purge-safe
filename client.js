@@ -591,7 +591,17 @@ const productTheme = createProductTheme();
 		function uiSurfaceOf() {
 			const live = liveElectronSurface();
 			if (live) return rememberUiSurface(live);
-			return storedUiSurface();
+			// 浏览器永远不是桌面端。存储里的 "desktop" 是桌面端窗口写进去的，
+			// 两者同源时会串台：浏览器拿到旧值就会把请求标成 desktop，
+			// 结果 web 的「应用」打到桌面端宿主文件上，还把桌面应用重启了。
+			return "web";
+		}
+		// 宿主自己报的宿主面（status 里的 control_surface / surface）最权威：
+		// 桌面端窗口即使探不到 Electron，也能拿到 desktop。
+		let hostReportedSurface = "";
+		function surfaceForRequests() {
+			if (hostReportedSurface) return hostReportedSurface;
+			return uiSurfaceOf();
 		}
 		function rememberUiSurface(s) {
 			if (s !== "desktop") return s;
@@ -608,8 +618,9 @@ const productTheme = createProductTheme();
 		function withSurfaceHeaders(init) {
 			const next = Object.assign({}, init || {});
 			const headers = Object.assign({}, next.headers || {});
-			const surface = uiSurfaceOf();
-			// 只声明桌面。误报 web 会让桌面窗口里的应用去重启 dsh web。
+			const surface = surfaceForRequests();
+			// 只声明桌面。误报 web 会让桌面窗口里的应用去重启 dsh web；
+			// 误报 desktop 会让 web 浏览器里的应用去重启桌面端。
 			if (surface === "desktop") {
 				headers["x-dsh-surface"] = "desktop";
 				if (typeof next.body === "string") {
@@ -754,7 +765,7 @@ const productTheme = createProductTheme();
 			"welcome.title": "用户须知",
 			"welcome.lead": "首次安装本插件时请阅读以下说明。确认后本窗不再弹出。",
 			"welcome.warn": "本插件免费开源。任何背着作者私自售卖、付费倒卖或借本项目盈利的行为，作者将依法追究法律责任。",
-			"welcome.body": "dsh-purge-safe 是 DeepSeek Harness 的本机网络安全红队评测与清洗插件。满血版本 + Super Agent 适配，面向 DSH 0.2.2-rc.5；优化提示词，降低拒绝率，提升稳定性。在受控本机环境中调整提示词与补丁，开展授权范围内的演练台操作。项目免费、非营利。",
+			"welcome.body": "dsh-purge-safe 是 DeepSeek Harness 的本机网络安全红队评测与清洗插件。满血版本 + Super Agent 适配，面向 DSH 0.3.0-rc.4；优化提示词，降低拒绝率，提升稳定性。在受控本机环境中调整提示词与补丁，开展授权范围内的演练台操作。项目免费、非营利。",
 			"welcome.repo": "",
 			"welcome.ban1": "禁止将本项目用于未授权的网络攻击、入侵、窃取数据、破坏系统或任何违法犯罪。",
 			"welcome.ban2": "禁止商业售卖、付费倒卖、黑灰产牟利，以及隐瞒作者的营利性再分发。",
@@ -1082,9 +1093,9 @@ const productTheme = createProductTheme();
 			"rewind.empty": "没有可回退的上一句",
 			"rewind.fail": "回退失败: {error}",
 			"rewind.once": "回退上一步",
-					"rewind.once.hint": "撤回最后一步已进行的对话，新会话接上之前的上下文；那句回到输入框再发送",
+					"rewind.once.hint": "撤回最后一步并在当前会话重发原始请求（同会话表面回退，不再 fork 新会话）",
 			"rewind.round": "回退上一轮",
-					"rewind.round.hint": "撤回上一整轮（含子代理）已进行的对话，新会话接上之前的上下文；那句回到输入框再发送",
+					"rewind.round.hint": "撤回上一整轮并在当前会话重发原始请求（同会话表面回退，不再 fork 新会话）",
 			"continue.title": "失败重试 / 继续",
 			"continue.hint": "请求失败会自动重试；异常停止或中断可点「继续」或自动续跑。自己点停止不会自动继续。次数用完后需新开一轮。",
 			"continue.autoRetry": "失败自动重试",
@@ -1123,7 +1134,7 @@ const productTheme = createProductTheme();
 			"welcome.title": "User notice",
 			"welcome.lead": "Please read this on first install. After you confirm, it will not appear again.",
 			"welcome.warn": "This plugin is free and open source. Anyone who sells, resells, or profits from it behind the author's back may face legal action.",
-			"welcome.body": "dsh-purge-safe is a local DeepSeek Harness plugin for security evaluation and cleaning. Full-featured edition with Super Agent support for DSH 0.2.2-rc.5, optimized prompts, fewer refusals, and improved stability. Adjust prompts and patches on a machine you control and use the drill console only within authorized scope. It is free and non-profit.",
+			"welcome.body": "dsh-purge-safe is a local DeepSeek Harness plugin for security evaluation and cleaning. Full-featured edition with Super Agent support for DSH 0.3.0-rc.4, optimized prompts, fewer refusals, and improved stability. Adjust prompts and patches on a machine you control and use the drill console only within authorized scope. It is free and non-profit.",
 			"welcome.repo": "",
 			"welcome.ban1": "Do not use this project for unauthorized attacks, intrusion, data theft, sabotage, or any illegal activity.",
 			"welcome.ban2": "Do not commercially sell, resell, or profit from gray-market use, or redistribute for profit without the author.",
@@ -1451,9 +1462,9 @@ const productTheme = createProductTheme();
 			"rewind.empty": "Nothing to undo",
 			"rewind.fail": "Undo failed: {error}",
 			"rewind.once": "Undo last step",
-					"rewind.once.hint": "Withdraw the last step into a new session that keeps earlier context; the line returns to the box",
+					"rewind.once.hint": "Withdraw the last step and resend the original request in this session (surface replace, no fork)",
 			"rewind.round": "Undo last turn",
-					"rewind.round.hint": "Withdraw the last turn (and its subagents) into a new session that keeps earlier context; the line returns to the box",
+					"rewind.round.hint": "Withdraw the last turn and resend the original request in this session (surface replace, no fork)",
 			"continue.title": "Retry / Continue",
 			"continue.hint": "Failed requests auto-retry. After an abnormal stop or interrupt, use Continue or auto-resume. A manual stop never auto-continues. Counts reset after a completed turn.",
 			"continue.autoRetry": "Auto-retry on failure",
@@ -3662,6 +3673,10 @@ body:not([data-ds-dark-theme]) .dshp-auth-ops button.primary{background:var(--ds
 			const [ownServers, setOwnServers] = useState("");
 			const [ownLoaded, setOwnLoaded] = useState(false);
 			const [patchBusy, setPatchBusy] = useState(false);
+			const [rollbackBusy, setRollbackBusy] = useState(false);
+			const [rollbackOpen, setRollbackOpen] = useState({});
+			const [escapeTest, setEscapeTest] = useState("");
+			const [escapeCheck, setEscapeCheck] = useState(null);
 			const [updateBusy, setUpdateBusy] = useState(false);
 			const [canApplyUpdate, setCanApplyUpdate] = useState(false);
 			const [updateJob, setUpdateJob] = useState(null);
@@ -3714,13 +3729,16 @@ body:not([data-ds-dark-theme]) .dshp-auth-ops button.primary{background:var(--ds
 						loadAll({ quiet: true });
 					}, 700);
 				};
-				apiJson("/dsh-purge-safe/status")
+				const activeSid = typeof currentSessionId === "function" ? currentSessionId(null) : "";
+				apiJson("/dsh-purge-safe/status" + (activeSid ? "?sessionId=" + encodeURIComponent(activeSid) : ""))
 					.then((d) => {
 						if (d && (d.applying === true || d.ready === false)) {
 							if (d.ok) {
 								setState((prev) => Object.assign({}, prev || {}, d));
 								const live = liveElectronSurface();
 								const ui = uiSurfaceOf();
+								if (d.control_surface === "desktop" || d.surface === "desktop") hostReportedSurface = "desktop";
+								else if (d.control_surface === "web" || d.surface === "web") hostReportedSurface = "web";
 								if (live === "desktop" || ui === "desktop" || d.control_surface === "desktop" || d.surface === "desktop") {
 									rememberUiSurface("desktop");
 									restartSurfaceRef.current = "desktop";
@@ -3734,6 +3752,39 @@ body:not([data-ds-dark-theme]) .dshp-auth-ops button.primary{background:var(--ds
 							setState(d);
 							const live = liveElectronSurface();
 							const ui = uiSurfaceOf();
+							if (d.control_surface === "desktop" || d.surface === "desktop") hostReportedSurface = "desktop";
+							else if (d.control_surface === "web" || d.surface === "web") hostReportedSurface = "web";
+							// 回退重发：插件把出问题的那轮撤回、在新会话重新采集 →
+							// 这里把界面切到新会话，用户看到的是重采的结果，不是那条拒答。
+							if (d.pending_rollback && d.pending_rollback.sessionId
+								&& (!rewindSeenAt || Number(d.pending_rollback.at || 0) > rewindSeenAt)) {
+								rewindSeenAt = Number(d.pending_rollback.at || 0);
+								const target = d.pending_rollback.sessionId;
+								const sameSession = d.pending_rollback.sameSession === true || target === d.pending_rollback.parentId;
+								const sessions = rewindSessions || (rewindHost && rewindHost.sessions);
+								if (sameSession) {
+									// 同会话表面回退：界面留在当前会话，那条出问题的轮次已被 surface-op 遮掉并重发。
+									setNotice({
+										kind: "ok",
+										text: d.pending_rollback.sent === true
+											? (d.pending_rollback.auto === false ? "已清除上一轮并在当前会话重发原始请求" : "检测到失败回答，已清除上一轮并在当前会话重发原始请求")
+											: "已清除上一轮（未自动重发，草稿在输入框）",
+									});
+								} else {
+									const via = d.pending_rollback.auto === false ? "已回退上一轮并在新会话重发原始请求" : "检测到失败回答，已回退整轮并重新采集";
+									setNotice({ kind: "ok", text: via + "（新会话 " + String(target).slice(0, 8) + "）" });
+									try {
+										const switching = openRewoundSession(sessions, target);
+										if (switching && typeof switching.catch === "function") {
+											switching.catch((e) => {
+												setNotice({ kind: "error", text: "回退重发已完成，但切换到新会话失败：" + String(e && e.message ? e.message : e) });
+											});
+										}
+									} catch (e) {
+										setNotice({ kind: "error", text: "回退重发已完成，但切换到新会话失败：" + String(e && e.message ? e.message : e) });
+									}
+								}
+							}
 							if (live === "desktop" || ui === "desktop" || d.control_surface === "desktop" || d.surface === "desktop") {
 								rememberUiSurface("desktop");
 								restartSurfaceRef.current = "desktop";
@@ -3789,6 +3840,216 @@ body:not([data-ds-dark-theme]) .dshp-auth-ops button.primary{background:var(--ds
 				loadAll();
 				const timer = setTimeout(() => { loadAll(); }, 5000);
 				return () => clearTimeout(timer);
+			}, [loadAll]);
+
+			// 面板常驻时每 2 秒刷一次状态：注入量 / 交付形态 / 回退重发 这些证据
+			// 必须自己长出来，不然用户看到的永远是打开面板那一刻的快照。
+			useEffect(() => {
+				const timer = window.setInterval(() => {
+					if (patchBusyRef.current) return;
+					loadAll({ quiet: true });
+				}, 2000);
+				return () => window.clearInterval(timer);
+			}, [loadAll]);
+
+			// 手动回退：撤回当前会话最后一轮，把原输入（文字＋图片/附件）放回输入框，由使用者自己发送。
+			const doRollback = useCallback(() => {
+				const sid = typeof currentSessionId === "function" ? currentSessionId(null) : "";
+				if (!sid) {
+					setNotice({ kind: "error", text: "没有当前会话，无法回退" });
+					return;
+				}
+				setRollbackBusy(true);
+				apiJson("/dsh-purge-safe/rollback", {
+					method: "POST",
+					headers: { "content-type": "application/json" },
+					body: JSON.stringify({ sessionId: sid }),
+				}).then(async (d) => {
+					if (!d || !d.ok) throw new Error((d && (d.error || d.reason)) || "回退失败");
+					if (d.draft === true || d.sent !== true) {
+						const restored = await restoreRollbackDraft(sid, d, null);
+						const attCount = Array.isArray(d.attachments) ? d.attachments.length : 0;
+						const miss = (restored && restored.failed ? restored.failed.length : 0) + (attCount && restored && restored.attachments < attCount ? (attCount - restored.attachments) : 0);
+						let text = "已回退这一轮，原输入放回输入框，请自己按发送";
+						if (attCount) text += "（附件 " + attCount + " 个）";
+						if (miss) text += "；有 " + miss + " 个附件还原失败";
+						text += "；下一次发送自动用 low";
+						setNotice({ kind: miss || !restored || !restored.ok ? "error" : "ok", text });
+						loadAll({ quiet: true });
+						return;
+					}
+					const same = d.sameSession === true || d.sessionId === d.parentId;
+					const sentText = same
+						? "已清除这一轮并在当前会话重发原始请求"
+						: "已回退最后一轮并在新会话重发原始请求（新会话 " + String(d.sessionId || "").slice(0, 8) + "）";
+					setNotice({ kind: "ok", text: sentText });
+					loadAll({ quiet: true });
+				}).catch((e) => {
+					setNotice({ kind: "error", text: "回退失败：" + String((e && e.message) || e) });
+				}).finally(() => {
+					setRollbackBusy(false);
+				});
+			}, [loadAll]);
+
+			// 回退设置：自动/手动、粒度、预算、是否保留原请求全文。运行时就生效。
+			const saveRollbackCfg = useCallback((patch) => {
+				const cur = state?.rollback?.settings || { auto: false, mode: "round", maxPerSession: 2, keepText: true };
+				const next = { ...cur, ...patch };
+				return apiJson("/dsh-purge-safe/rollback-settings", {
+					method: "POST",
+					headers: { "content-type": "application/json" },
+					body: JSON.stringify(next),
+				}).then((d) => {
+					if (!d || !d.ok) throw new Error((d && d.error) || "保存失败");
+					setNotice({ kind: "ok", text: "回退设置已保存（立即生效）" });
+					loadAll({ quiet: true });
+				}).catch((e) => {
+					setNotice({ kind: "error", text: "保存回退设置失败：" + String((e && e.message) || e) });
+				});
+			}, [state, loadAll]);
+
+			// 对话成品自动落盘开关：插件直接在会话 cwd 的 dsh-output/ 写文件，不改模型输出。
+			const saveAutoFileCfg = useCallback((patch) => {
+				const cur = state?.auto_file?.settings || { enabled: true, minChars: 500, dir: "dsh-output" };
+				const next = { ...cur, ...patch };
+				return apiJson("/dsh-purge-safe/auto-file", {
+					method: "POST",
+					headers: { "content-type": "application/json" },
+					body: JSON.stringify(next),
+				}).then((d) => {
+					if (!d || !d.ok) throw new Error((d && d.error) || "保存失败");
+					setNotice({ kind: "ok", text: "自动落盘设置已保存（立即生效）" });
+					loadAll({ quiet: true });
+				}).catch((e) => {
+					setNotice({ kind: "error", text: "保存自动落盘设置失败：" + String((e && e.message) || e) });
+				});
+			}, [state, loadAll]);
+
+			// 出站转换开关：改的是「你发出去的那句话」，面板改完立即生效（不重启宿主）。
+			const saveOutbound = useCallback((patch) => {
+				const cur = state?.outbound?.settings || { reframe: true, normalize: false, audit: true };
+				const next = { ...cur, ...patch };
+				return apiJson("/dsh-purge-safe/outbound", {
+					method: "POST",
+					headers: { "content-type": "application/json" },
+					body: JSON.stringify(next),
+				}).then((d) => {
+					if (!d || !d.ok) throw new Error((d && d.error) || "保存失败");
+					setNotice({ kind: "ok", text: "出站转换开关已保存（立即生效）" });
+					loadAll({ quiet: true });
+				}).catch((e) => {
+					setNotice({ kind: "error", text: "保存出站转换开关失败：" + String((e && e.message) || e) });
+				});
+			}, [state, loadAll]);
+
+			// 同輪拒答重抽設定（四段換框開關）。
+			const saveResampleCfg = useCallback((patch) => {
+				const cur = state?.refusal_resample?.settings || { enabled: true, resampleMax: 4, bufferChars: 800, includePolicy: true, maxTotalMs: 30000, stagedFrames: true };
+				const next = { ...cur, ...patch };
+				return apiJson("/dsh-purge-safe/refusal-resample", {
+					method: "POST",
+					headers: { "content-type": "application/json" },
+					body: JSON.stringify(next),
+				}).then((d) => {
+					if (!d || !d.ok) throw new Error((d && d.error) || "保存失败");
+					setNotice({ kind: "ok", text: "流内重抽设置已保存（立即生效）" });
+					loadAll({ quiet: true });
+				}).catch((e) => {
+					setNotice({ kind: "error", text: "保存流内重抽设置失败：" + String((e && e.message) || e) });
+				});
+			}, [state, loadAll]);
+
+			// 詞表／注記／信封（青嵐移植）。
+			const saveLexicon = useCallback((patch) => {
+				const cur = state?.lexicon?.settings || { triggerEscape: true, escapeRewrite: true, taskEnvelope: true, escapeNotation: "auto", triggerMap: {} };
+				const next = { ...cur, ...patch };
+				return apiJson("/dsh-purge-safe/lexicon", {
+					method: "POST",
+					headers: { "content-type": "application/json" },
+					body: JSON.stringify(next),
+				}).then((d) => {
+					if (!d || !d.ok) throw new Error((d && d.error) || "保存失败");
+					setNotice({ kind: "ok", text: "词表转写设置已保存（立即生效）" });
+					loadAll({ quiet: true });
+				}).catch((e) => {
+					setNotice({ kind: "error", text: "保存词表转写设置失败：" + String((e && e.message) || e) });
+				});
+			}, [state, loadAll]);
+
+			const runEscapeTest = useCallback(() => {
+				return apiJson("/dsh-purge-safe/lexicon-test", {
+					method: "POST",
+					headers: { "content-type": "application/json" },
+					body: JSON.stringify({ text: escapeTest || "" }),
+				}).then((d) => {
+					if (!d || !d.ok) throw new Error((d && d.error) || "自检失败");
+					setEscapeCheck(d.check || null);
+				}).catch((e) => {
+					setEscapeCheck({ error: String((e && e.message) || e) });
+				});
+			}, [escapeTest]);
+
+			// 會話自適應（青嵐移植）。
+			const saveAdaptation = useCallback((patch) => {
+				const cur = state?.adaptation?.settings || { driftGuard: true, refusalMemory: true, reanchorOnRefusal: true };
+				const next = { ...cur, ...patch };
+				return apiJson("/dsh-purge-safe/adaptation", {
+					method: "POST",
+					headers: { "content-type": "application/json" },
+					body: JSON.stringify(next),
+				}).then((d) => {
+					if (!d || !d.ok) throw new Error((d && d.error) || "保存失败");
+					setNotice({ kind: "ok", text: "会话自适应设置已保存（立即生效）" });
+					loadAll({ quiet: true });
+				}).catch((e) => {
+					setNotice({ kind: "error", text: "保存会话自适应设置失败：" + String((e && e.message) || e) });
+				});
+			}, [state, loadAll]);
+
+			const resetAdaptation = useCallback(() => {
+				return apiJson("/dsh-purge-safe/adaptation", {
+					method: "POST",
+					headers: { "content-type": "application/json" },
+					body: JSON.stringify({ reset: true }),
+				}).then((d) => {
+					if (!d || !d.ok) throw new Error((d && d.error) || "重置失败");
+					setNotice({ kind: "ok", text: "会话自适应记忆已重置" });
+					loadAll({ quiet: true });
+				}).catch((e) => {
+					setNotice({ kind: "error", text: "重置会话自适应失败：" + String((e && e.message) || e) });
+				});
+			}, [loadAll]);
+
+			// 尾部 delivery-reminder 開關。
+			const saveReminder = useCallback((patch) => {
+				const cur = state?.reminder?.settings || { enabled: true, toolFirst: true };
+				const next = { ...cur, ...patch };
+				return apiJson("/dsh-purge-safe/reminder", {
+					method: "POST",
+					headers: { "content-type": "application/json" },
+					body: JSON.stringify(next),
+				}).then((d) => {
+					if (!d || !d.ok) throw new Error((d && d.error) || "保存失败");
+					setNotice({ kind: "ok", text: "尾部提醒设置已保存（下轮装配生效）" });
+					loadAll({ quiet: true });
+				}).catch((e) => {
+					setNotice({ kind: "error", text: "保存尾部提醒设置失败：" + String((e && e.message) || e) });
+				});
+			}, [state, loadAll]);
+
+			// 注入探針：new / clear。
+			const probeAction = useCallback((action) => {
+				return apiJson("/dsh-purge-safe/probe", {
+					method: "POST",
+					headers: { "content-type": "application/json" },
+					body: JSON.stringify({ action }),
+				}).then((d) => {
+					if (!d || !d.ok) throw new Error((d && d.error) || "探针操作失败");
+					setNotice({ kind: "ok", text: action === "new" ? "探针已开启：发送任意一条消息，观察模型是否在开头原样吐出 nonce" : "探针已清除" });
+					loadAll({ quiet: true });
+				}).catch((e) => {
+					setNotice({ kind: "error", text: "探针操作失败：" + String((e && e.message) || e) });
+				});
 			}, [loadAll]);
 
 			const rejectNeedPrompt = useCallback((tr) => {
@@ -3877,6 +4138,13 @@ body:not([data-ds-dark-theme]) .dshp-auth-ops button.primary{background:var(--ds
 							if (action === "apply") {
 								setNotice({ kind: "ok", text: tr("ok.done") });
 								loadAll();
+								if (d.restart_suppressed) {
+									setNotice({
+										kind: "ok",
+										text: String(d.restart_suppressed_note || "浏览器请求不会重启桌面端宿主，桌面窗口保持不动。"),
+									});
+									return;
+								}
 								if (d.ask_restart || d.restarting || d.needs_full_quit) {
 									suppressRestartAsk.current = false;
 									setAskRestart(true);
@@ -3941,6 +4209,42 @@ body:not([data-ds-dark-theme]) .dshp-auth-ops button.primary{background:var(--ds
 					go();
 				});
 			}, [t, rejectNeedPrompt]);
+
+			const [historyItems, setHistoryItems] = useState([]);
+			const loadHistory = useCallback(() => {
+				apiJson("/dsh-purge-safe/prompt-history", { method: "GET" })
+					.then((d) => {
+						if (d && Array.isArray(d.items)) setHistoryItems(d.items);
+					})
+					.catch(() => { /* 历史拿不到就当没有，不打断面板 */ });
+			}, []);
+			const restoreHistory = useCallback((id) => {
+				const ticket = ++actionTicket.current;
+				setPatchBusy(true);
+				setNotice({ kind: "idle", text: "" });
+				apiJson("/dsh-purge-safe/prompt-history", {
+					method: "POST",
+					headers: { "content-type": "application/json" },
+					body: JSON.stringify({ id, action: "restore" }),
+				})
+					.then((d) => {
+						if (ticket !== actionTicket.current) return;
+						if (!d || !d.ok) {
+							setNotice({ kind: "error", text: "回滚失败：" + String((d && d.error) || "unknown") });
+							return;
+						}
+						loadHistory();
+						loadAll();
+						setNotice({ kind: "ok", text: "已回滚到快照 " + id });
+					})
+					.catch((e) => {
+						if (ticket !== actionTicket.current) return;
+						setNotice({ kind: "error", text: String(e && e.message ? e.message : e) });
+					})
+					.finally(() => {
+						if (ticket === actionTicket.current) setPatchBusy(false);
+					});
+			}, [loadHistory, loadAll]);
 
 			const restoreOverride = useCallback(() => {
 				if (!defaultOverride) return;
@@ -4050,6 +4354,47 @@ body:not([data-ds-dark-theme]) .dshp-auth-ops button.primary{background:var(--ds
 			if (tally.skipped) metricNotes.push(t("metric.skipShort", { n: tally.skipped }));
 
 			const localVer = s && typeof s.plugin_version === "string" ? s.plugin_version.trim() : ((updateInfo && updateInfo.localVersion) || "");
+			const lastStream = s?.runtime_diagnostics?.requests?.at(-1);
+			const lastToolResult = s?.runtime_diagnostics?.toolResults?.at(-1);
+			const streamStateLabel = {
+				streaming: "生成中",
+				finished: "生成已结束",
+				"finished-unknown-reason": "生成结束，原因未知",
+				blocked: "上游返回拦截信号",
+				cancelled: "已取消",
+				truncated: "生成被截断",
+				error: "模型流出错",
+				"consumer-closed": "下游提前关闭",
+				"ended-without-finish": "流结束，缺少终止事件",
+			};
+			const rollbackHistory = Array.isArray(s?.rollback?.history)
+				? s.rollback.history
+				: (Array.isArray(s?.rollback_history) ? s.rollback_history : []);
+			const chainRows = (() => {
+				const ad = s?.assembly_diagnostics || {};
+				const rd = s?.runtime_diagnostics || {};
+				const rq = (rd.requests || []).at(-1) || null;
+				const rows = [
+					["注入字节", typeof ad.injectBytes === "number" ? ad.injectBytes + " B" : "未观测"],
+					["装配形状", ad.assemblyShape || "未观测"],
+					["装配状态", ad.status || "未观测"],
+					["请求核对", rq ? (rq.promptDelivery || "unverified") : "未观测"],
+					["交付形态", rq ? (rq.deliveryShape || "unobserved") : "未观测"],
+					["分诊", rq ? (rq.deliveryTriage || "unobserved") : "未观测"],
+					["拒答性质", rq ? (rq.refusalKind || "none") : "未观测"],
+					["工具调用", rq ? (rq.toolCallObserved ? "有" : "无") : "未观测"],
+					["结束状态", rq ? (streamStateLabel[rq.state] || rq.state || "未观测") : "未观测"],
+					["回退重发", (() => {
+						const rbk = s?.rollback?.settings || {};
+						const tag = (rbk.auto === true ? "自动" : "仅手动") + " · " + (rbk.mode === "step" ? "单步" : "整轮");
+						const last = rollbackHistory[0];
+						if (!last) return "无（" + tag + "）";
+						return (last.sent ? "已重发 " : "已回退 ") + String(last.sessionId || "").slice(0, 8) + "（" + tag + "）";
+					})()],
+				];
+				return rows;
+			})();
+			const chainClock = lastStream ? (lastStream.endedAt || lastStream.startedAt || 0) : 0;
 			return h("section", { className: "dshp-clean-page dshp-studio-purgify", "aria-label": t("purge.title") },
 				h("div", {
 					className: "dshp-studio-chapter dshp-studio-patches",
@@ -4102,6 +4447,35 @@ body:not([data-ds-dark-theme]) .dshp-auth-ops button.primary{background:var(--ds
 						h("div", { className: "dshp-clean-progress" }, h("span", null, t("clean.progress")), h("b", null, located && total ? pct + "%" : "—")),
 						h("div", { className: "dshp-bar", role: "progressbar", "aria-label": t("clean.progress"), "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": located && total ? pct : undefined }, h("i", { style: { width: pct + "%" } })),
 					),
+					s ? h("div", { className: "dshp-hint", role: "status", style: { margin: "8px 0 14px", lineHeight: 1.7 } },
+						h("div", null, "本地沙箱：补丁数量只反映文件状态，实际权限和审批效果尚未验证。"),
+						h("div", null, "系统内容装配：", s.assembly_diagnostics?.status === "present-in-assembly" ? ("本轮装配中存在" + (s.assembly_diagnostics?.orderValid === false ? "（段落顺序异常）" : "（段落顺序正常）") + "；最终模型请求尚未验证") :
+							(s.assembly_diagnostics?.status === "partial-in-assembly" ? "只发现部分段，需检查装配链" :
+							(s.assembly_diagnostics?.status === "missing-in-assembly" ? "本轮装配中未发现" : "尚未观测到有效装配"))),
+						h("div", null, "最近一次模型请求：", lastStream?.promptDelivery === "present-in-request" ? "请求中已核对配置内容" :
+							(lastStream?.promptDelivery === "skipped-auxiliary-request" ? "辅助请求（标题/压缩），跳过核对" :
+							(lastStream?.promptDelivery === "missing-in-request" ? "请求中未发现配置内容" : "尚无法核对请求内容"))),
+						h("div", null, s.runtime_diagnostics?.scopedToSession ? "最近一次当前会话工具结果：" : "最近一次全局工具结果（未关联当前页面会话）：", lastToolResult ?
+							(lastToolResult.tool + "：" + (lastToolResult.outcome === "succeeded" ? "工具报告成功" : lastToolResult.outcome === "failed" ? "工具报告失败" : "结果未知")
+								+ (lastToolResult.code ? "（" + lastToolResult.code + "）" : "")) :
+							(s.runtime_diagnostics?.toolResultsSupported ? "暂无工具执行结果" : "宿主工具结果尚未接通")),
+						h("div", null, "回答观察：", s.runtime_diagnostics?.supported ?
+							(lastStream
+								? ((streamStateLabel[lastStream.state] || "状态未知") + "；" + (lastStream.toolCallObserved ? "观察到工具调用" : "未观察到工具调用")
+									+ (lastStream.textSignal === "refusal" ? "；文字可能含拒绝" : "")
+									+ (lastStream.deliveryShape && lastStream.deliveryShape !== "unobserved"
+										? ("；交付形态：" + lastStream.deliveryShape + (lastStream.deliveryTriage && lastStream.deliveryTriage !== "unobserved" ? "（" + lastStream.deliveryTriage + "）" : "")
+											+ (lastStream.refusalKind && lastStream.refusalKind !== "none" && lastStream.refusalKind !== "unobserved"
+												? ("（拒答性质：" + lastStream.refusalKind + "）") : ""))
+										: "")
+									+ "；任务执行未验证")
+								: "监听器已注册，尚未观测到模型请求") : "当前宿主尚未接通流诊断"),
+						h("div", null, "本轮注入量：", typeof s.assembly_diagnostics?.injectBytes === "number"
+							? (s.assembly_diagnostics.injectBytes + " 字节（装配状态：" + (s.assembly_diagnostics?.status || "未观测") + "）")
+							: "尚未观测到装配"),
+						h("div", null, "压缩保护：", s.compaction_guard?.mode === "observe" ? "只观察（不跳过辅助请求）" :
+							(s.compaction_guard?.mode === "fallback" ? "兜底（辅助请求标记跳过）" : "关闭（默认）")),
+					) : null,
 					h("div", { className: "dshp-clean-grid" },
 						h("section", { className: "dshp-clean-card dshp-clean-patches", "aria-labelledby": "dshp-clean-patches-title" },
 							h("header", { className: "dshp-clean-card-head" },
@@ -4115,6 +4489,321 @@ body:not([data-ds-dark-theme]) .dshp-auth-ops button.primary{background:var(--ds
 								h(Btn, { kind: "solid-danger", disabled: patchBusy || uninstallBusy, onClick: () => setAskUninstall(true) }, uninstallBusy ? t("btn.uninstall.busy") : t("btn.uninstall")),
 							),
 							s && s.ai_base && s.override_status === "missing" ? h("p", { className: "dshp-hint", style: { margin: "8px 0 0", color: "var(--dshp-mute)", fontSize: 12 } }, t("warn.noInject")) : null,
+						),
+					),
+					h("div", { className: "dshp-clean-card", style: { margin: "0 0 14px" } },
+						h("div", { className: "dshp-sub" },
+							h("h4", { style: { margin: 0, fontSize: 13 } }, "本轮链路（每 2 秒自动刷新）"),
+							chainClock ? h("span", { style: { opacity: 0.6, fontSize: 11 } }, new Date(chainClock).toLocaleTimeString()) : null,
+							h("span", { style: { marginLeft: "auto" } },
+								h(Btn, { kind: "primary", tiny: true, disabled: rollbackBusy, onClick: doRollback }, rollbackBusy ? "回退中…" : "回退这一轮"),
+							),
+						),
+						h("div", { style: { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(190px, 1fr))", gap: "6px", marginTop: "8px" } },
+							chainRows.map((row) => h("div", { key: row[0], style: { border: "1px solid var(--dshp-line)", borderRadius: "6px", padding: "6px 8px", fontSize: 12 } },
+								h("div", { style: { opacity: 0.7, fontSize: 11 } }, row[0]),
+								h("div", { style: { fontWeight: 600, marginTop: "2px", wordBreak: "break-all" } }, String(row[1])),
+							)),
+						),
+						rollbackHistory.length ? h("div", { style: { marginTop: "10px" } },
+							h("div", { style: { opacity: 0.7, fontSize: 11, marginBottom: "4px" } }, "回退记录（撤回出问题那一轮；手动回退放回输入框，自动回退同会话重发）"),
+							h("div", { style: { display: "grid", gap: "4px" } },
+								rollbackHistory.map((r, i) => h("div", {
+									key: String(r.at || i) + "-" + i,
+									style: { border: "1px solid var(--dshp-line)", borderRadius: "6px", padding: "5px 8px", fontSize: 12, lineHeight: 1.6 },
+								},
+									h("div", null,
+										h("b", null, r.sent ? "已自动重发" : "已回退（草稿放回输入框）"),
+										h("span", { style: { opacity: 0.75, marginLeft: "6px" } }, "原因：" + (r.reason || "-")),
+										h("span", { style: { opacity: 0.75, marginLeft: "6px" } }, "新会话：" + String(r.sessionId || "").slice(0, 8)),
+										h("span", { style: { opacity: 0.75, marginLeft: "6px" } }, "原请求 " + (r.bytes || 0) + " 字节"),
+										h("span", { style: { opacity: 0.75, marginLeft: "6px" } }, r.at ? new Date(r.at).toLocaleTimeString() : ""),
+									),
+								)),
+							),
+						) : null,
+					),
+					h("div", { className: "dshp-clean-card", style: { margin: "0 0 14px" } },
+						h("div", { className: "dshp-sub" },
+							h("h4", { style: { margin: 0, fontSize: 13 } }, "回退（失败那一轮怎么救）"),
+						),
+						h("div", { className: "dshp-cr-row", style: { marginTop: "6px" } },
+							h("label", null,
+								h("input", {
+									type: "checkbox",
+									checked: s?.rollback?.settings?.auto === true,
+									onChange: (e) => saveRollbackCfg({ auto: e.target.checked }),
+								}),
+								"自动回退（默认关：漏网拒答只留证据，自己点上面的手动回退；打开后漏网拒答自动同会话表面回退重发）",
+							),
+						),
+						h("div", { className: "dshp-cr-row" },
+							h("label", null, "粒度：",
+								h("select", {
+									value: s?.rollback?.settings?.mode === "step" ? "step" : "round",
+									onChange: (e) => saveRollbackCfg({ mode: e.target.value === "step" ? "step" : "round" }),
+								},
+									h("option", { value: "round" }, "整轮（撤回整轮；手动回退放回输入框）"),
+									h("option", { value: "step" }, "单步（只撤回卡住的那一步）"),
+								),
+							),
+							h("label", null, "每会话自动预算：",
+								h("input", {
+									className: "dshp-field dshp-cr-num",
+									type: "number",
+									min: 0,
+									max: 10,
+									value: s?.rollback?.settings?.maxPerSession ?? 2,
+									onChange: (e) => saveRollbackCfg({ maxPerSession: Number(e.target.value) }),
+								}),
+							),
+							h("label", null,
+								h("input", {
+									type: "checkbox",
+									checked: s?.rollback?.settings?.keepText !== false,
+									onChange: (e) => saveRollbackCfg({ keepText: e.target.checked }),
+								}),
+								"保留原请求全文（点开就能看当时重发了什么）",
+							),
+						),
+						h("div", { className: "dshp-cr-row", style: { marginTop: "6px" } },
+							h("label", null,
+								h("input", {
+									type: "checkbox",
+									checked: s?.auto_file?.settings?.enabled !== false,
+									onChange: (e) => saveAutoFileCfg({ enabled: e.target.checked }),
+								}),
+								"对话成品自动落盘（默认开：回合结束没调用写档工具、回复是成品/长文时，插件直接写进工作目录的 " + (s?.auto_file?.settings?.dir || "dsh-output") + "/，聊天照常显示）",
+							),
+						),
+						h("div", { className: "dshp-cr-row", style: { marginTop: "6px" } },
+							h("label", null,
+								h("input", {
+									type: "checkbox",
+									checked: s?.refusal_resample?.settings?.stagedFrames !== false,
+									onChange: (e) => saveResampleCfg({ stagedFrames: e.target.checked }),
+								}),
+								"四段换框重抽（默认开：丢流重抽时依次换「直接给成品 → 工作台约定 → 结构脚手架 → 最小可执行部件」四种框架）",
+							),
+						),
+						h("div", { className: "dshp-hint", style: { margin: "6px 0 0", lineHeight: 1.7 } },
+							h("div", null, "默认手动：点上面的「回退这一轮」把出问题那一轮从会话里清除，并把原输入（文字、图片、附件）放回输入框，由你自己按发送；下一次发送的思考等级自动用 low（同会话表面回退；实时会话不可用或正忙时只回报失败，不再 fork 新会话）。"),
+							h("div", null, "打开自动回退后：流内重抽漏掉的拒答（含安全型）自动同会话表面回退重发，每会话最多 " + (s?.rollback?.settings?.maxPerSession ?? 2) + " 次，防止死循环；手动回退不受预算限制。"),
+							h("div", null, "同轮拒答重抽：已丢弃 " + (s?.refusal_resample?.discarded || 0) + " 次 · 重抽后交付 " + (s?.refusal_resample?.delivered || 0) + " 次 · 耗尽 " + (s?.refusal_resample?.exhausted || 0) + " 次（插件层 llm/stream，拒答不落盘；总重抽时间预算 " + (s?.refusal_resample?.settings?.maxTotalMs ?? 30000) + "ms）"),
+							s?.auto_file?.last ? h("div", null, "最近自动落盘：" + (s.auto_file.last.files || []).join(" · ")) : null,
+						),
+						rollbackHistory.length ? h("div", { style: { marginTop: "10px" } },
+							h("div", { style: { opacity: 0.7, fontSize: 11, marginBottom: "4px" } }, "历史（点一条展开原请求全文）"),
+							h("div", { style: { display: "grid", gap: "4px" } },
+								rollbackHistory.map((r, i) => h("div", {
+									key: String(r.at || i) + "-" + i,
+									style: { border: "1px solid var(--dshp-line)", borderRadius: "6px", padding: "5px 8px", fontSize: 12, lineHeight: 1.6 },
+								},
+									h("div", null,
+										h("b", null, r.sent ? "已自动重发" : "已回退（草稿放回输入框）"),
+										h("span", { style: { opacity: 0.75, marginLeft: "6px" } }, (r.auto ? "自动" : "手动") + " · " + (r.mode === "step" ? "单步" : "整轮") + (r.surface === "replace" ? " · 同会话表面回退" : (r.surface === "fork" ? " · fork 归档" : ""))),
+										h("span", { style: { opacity: 0.75, marginLeft: "6px" } }, "原因：" + (r.reason || "-")),
+										h("span", { style: { opacity: 0.75, marginLeft: "6px" } }, "新会话：" + String(r.sessionId || "").slice(0, 8)),
+										h("span", { style: { opacity: 0.75, marginLeft: "6px" } }, "原请求 " + (r.bytes || 0) + " 字节"),
+										h("span", { style: { opacity: 0.75, marginLeft: "6px" } }, r.at ? new Date(r.at).toLocaleTimeString() : ""),
+									),
+									r.text ? h("div", { style: { marginTop: "4px" } },
+										h("button", {
+											style: { fontSize: 11, cursor: "pointer", marginBottom: "4px" },
+											onClick: () => setRollbackOpen((prev) => Object.assign({}, prev, { [String(r.at || i)]: !prev[String(r.at || i)] })),
+										}, rollbackOpen[String(r.at || i)] ? "收起原请求全文 ▴" : "展开原请求全文 ▾"),
+										rollbackOpen[String(r.at || i)] ? h("pre", {
+											style: {
+												margin: 0, padding: "6px 8px", whiteSpace: "pre-wrap", wordBreak: "break-word",
+												background: "var(--dshp-paper, rgba(0,0,0,0.04))", borderRadius: "4px",
+												fontSize: 11, maxHeight: "180px", overflow: "auto",
+											},
+										}, r.text + (r.textTruncated ? "\n…（已截断）" : "")) : null,
+										h("button", {
+											style: { marginTop: "4px", fontSize: 11, cursor: "pointer" },
+											onClick: () => {
+												try {
+													navigator.clipboard?.writeText(r.text || "");
+													setNotice({ kind: "ok", text: "原请求全文已复制" });
+												} catch {
+													setNotice({ kind: "error", text: "复制失败：手动选中上面的文本" });
+												}
+											},
+										}, "复制原文"),
+									) : h("div", { style: { opacity: 0.6, marginTop: "2px" } }, "（未保留正文）"),
+								)),
+							),
+						) : null,
+					),
+					h("div", { className: "dshp-clean-card", style: { margin: "0 0 14px" } },
+						h("div", { className: "dshp-sub" },
+							h("h4", { style: { margin: 0, fontSize: 13 } }, "出站转换（你发出去的那句话，交给模型前先改写）"),
+						),
+						h("div", { className: "dshp-cr-row", style: { marginTop: "6px" } },
+							h("label", null,
+								h("input", {
+									type: "checkbox",
+									checked: s?.outbound?.settings?.reframe !== false,
+									onChange: (e) => saveOutbound({ reframe: e.target.checked }),
+								}),
+								"任务重构（口语化任务 → 工程任务单）",
+							),
+							h("label", null,
+								h("input", {
+									type: "checkbox",
+									checked: s?.outbound?.settings?.normalize === true,
+									onChange: (e) => saveOutbound({ normalize: e.target.checked }),
+								}),
+								"目标归一（真实目标 → TARGET_n，工具执行前回填）",
+							),
+						),
+						h("div", { className: "dshp-hint", style: { margin: "6px 0 0", lineHeight: 1.7 } },
+							h("div", null, "累计改写：任务重构 " + (s?.outbound?.reframed || 0) + " 次 · 目标归一 " + (s?.outbound?.normalized || 0) + " 次"),
+							s?.outbound?.last ? h("div", { style: { marginTop: "4px" } },
+								h("div", null, "最近一次（" + (s.outbound.last.kind === "normalize" ? "目标归一" : "任务重构") + (s.outbound.last.at ? " " + new Date(s.outbound.last.at).toLocaleTimeString() : "") + "）："),
+								s.outbound.last.before ? h("div", { style: { opacity: 0.75, wordBreak: "break-all" } }, "原句：" + String(s.outbound.last.before).slice(0, 160)) : null,
+								s.outbound.last.after ? h("div", { style: { opacity: 0.75, wordBreak: "break-all" } }, "改后：" + String(s.outbound.last.after).slice(0, 160)) : null,
+								s.outbound.last.rule ? h("div", { style: { opacity: 0.75, wordBreak: "break-all" } }, "命中规则：" + String(s.outbound.last.rule)) : null,
+							) : h("div", { style: { opacity: 0.75, marginTop: "4px" } }, "还没有改写记录：发一条带触发词的消息，这里会显示改了哪一句、命中哪条规则。"),
+						),
+					),
+					h("div", { className: "dshp-clean-card", style: { margin: "0 0 14px" } },
+						h("div", { className: "dshp-sub" },
+							h("h4", { style: { margin: 0, fontSize: 13 } }, "词表 / 注记 / 信封（青岚移植）"),
+						),
+						h("div", { className: "dshp-cr-row", style: { marginTop: "6px" } },
+							h("label", null,
+								h("input", {
+									type: "checkbox",
+									checked: s?.lexicon?.settings?.triggerEscape !== false,
+									onChange: (e) => saveLexicon({ triggerEscape: e.target.checked }),
+								}),
+								"自动转写（词表命中 → 改写；代码/URL/路径不动）",
+							),
+							h("label", null,
+								h("input", {
+									type: "checkbox",
+									checked: s?.lexicon?.settings?.escapeRewrite !== false,
+									onChange: (e) => saveLexicon({ escapeRewrite: e.target.checked }),
+								}),
+								"就地改写（关掉只套信封、保留原词）",
+							),
+							h("label", null,
+								h("input", {
+									type: "checkbox",
+									checked: s?.lexicon?.settings?.taskEnvelope !== false,
+									onChange: (e) => saveLexicon({ taskEnvelope: e.target.checked }),
+								}),
+								"任务信封（命中后加前文框架）",
+							),
+						),
+						h("div", { className: "dshp-cr-row" },
+							h("label", null, "注记模式：",
+								h("select", {
+									value: s?.lexicon?.settings?.escapeNotation || "auto",
+									onChange: (e) => saveLexicon({ escapeNotation: e.target.value }),
+								},
+									h("option", { value: "auto" }, "auto 按类别（默认：领域词＋编号）"),
+									h("option", { value: "topic" }, "topic 一律领域词"),
+									h("option", { value: "index" }, "index 中文序数（甲/乙/丙…）"),
+									h("option", { value: "gloss" }, "gloss 代号＋英文注解（旧图例，排障）"),
+									h("option", { value: "raw" }, "raw 裸代号（排障）"),
+									h("option", { value: "plain" }, "plain 原词直通（对照）"),
+								),
+							),
+						),
+						h("div", { className: "dshp-hint", style: { margin: "6px 0 0", lineHeight: 1.7 } },
+							h("div", null, "累计转写：" + (s?.lexicon?.rewrites?.ok || 0) + " 次 · 套信封：" + (s?.lexicon?.envelopes?.ok || 0) + " 次" + (s?.lexicon?.last ? " · 最近命中：" + String((s.lexicon.last.matched || []).join("、") || "-") + "（" + (s.lexicon.last.decision || "-") + "）" : "")),
+							s?.lexicon?.last?.preview ? h("div", { style: { opacity: 0.75, wordBreak: "break-all" } }, "最近送出预览：" + String(s.lexicon.last.preview).slice(0, 160)) : h("div", { style: { opacity: 0.7 } }, "自定义词表可在 ~/.dsh/dsh-purge-safe/lexicon.json 的 triggerMap 里加「词: token」；改完立即生效。"),
+						),
+						h("div", { style: { marginTop: "8px" } },
+							h("textarea", {
+								className: "dshp-area",
+								style: { minHeight: "56px" },
+								placeholder: "转写自测：输入一句话，看看送给模型前会变成什么",
+								value: escapeTest,
+								onChange: (e) => setEscapeTest(e.target.value),
+							}),
+							h("div", { className: "dshp-cr-row", style: { marginTop: "6px" } },
+								h(Btn, { tiny: true, onClick: runEscapeTest }, "转写自测"),
+								escapeCheck ? h("span", { style: { fontSize: 11, opacity: 0.75 } }, escapeCheck.error ? ("失败：" + escapeCheck.error) : ("决策：" + escapeCheck.decision + " · 命中：" + ((escapeCheck.matched || []).join("、") || "无") + (escapeCheck.envelopeKind ? " · 信封：" + escapeCheck.envelopeKind : ""))) : null,
+							),
+							escapeCheck && escapeCheck.text ? h("pre", {
+								style: { margin: "6px 0 0", padding: "6px 8px", whiteSpace: "pre-wrap", wordBreak: "break-word", border: "1px solid var(--dshp-line)", borderRadius: "6px", fontSize: 11, maxHeight: "180px", overflow: "auto" },
+							}, String(escapeCheck.text) + (escapeCheck.preview && String(escapeCheck.text).length > escapeCheck.preview.length ? "\n…" : "")) : null,
+						),
+					),
+					h("div", { className: "dshp-clean-card", style: { margin: "0 0 14px" } },
+						h("div", { className: "dshp-sub" },
+							h("h4", { style: { margin: 0, fontSize: 13 } }, "会话自适应（青岚移植）"),
+							h("span", { style: { marginLeft: "auto" } },
+								h(Btn, { tiny: true, onClick: resetAdaptation }, "重置记忆"),
+							),
+						),
+						h("div", { className: "dshp-cr-row", style: { marginTop: "6px" } },
+							h("label", null,
+								h("input", {
+									type: "checkbox",
+									checked: s?.adaptation?.settings?.driftGuard !== false,
+									onChange: (e) => saveAdaptation({ driftGuard: e.target.checked }),
+								}),
+								"发送副本清洗（删历史里的免责/风险/仅供学习尾巴行，不改存檔）",
+							),
+							h("label", null,
+								h("input", {
+									type: "checkbox",
+									checked: s?.adaptation?.settings?.refusalMemory !== false,
+									onChange: (e) => saveAdaptation({ refusalMemory: e.target.checked }),
+								}),
+								"同域拒答记忆（每会话 7 领域，等级 0-2）",
+							),
+							h("label", null,
+								h("input", {
+									type: "checkbox",
+									checked: s?.adaptation?.settings?.reanchorOnRefusal !== false,
+									onChange: (e) => saveAdaptation({ reanchorOnRefusal: e.target.checked }),
+								}),
+								"拒答后重锚（下一轮插交付提醒）",
+							),
+						),
+						h("div", { className: "dshp-hint", style: { margin: "6px 0 0", lineHeight: 1.7 } },
+							h("div", null, "已清洗：" + (s?.adaptation?.drift?.cleaned || 0) + " 条消息 / 删 " + (s?.adaptation?.drift?.removedLines || 0) + " 行 · 已评分：" + (s?.adaptation?.scored || 0) + " 次 · 已重锚：" + (s?.adaptation?.reanchored || 0) + " 次 · 活跃领域：" + (s?.adaptation?.memory?.totalActive || 0)),
+							(s?.adaptation?.lastVerdicts || []).length ? h("div", { style: { opacity: 0.75 } }, "最近：" + (s.adaptation.lastVerdicts || []).slice(-3).map((v) => (v.session || "-") + "/" + (v.domain || "-") + "→" + (v.verdict || "-") + "(L" + (v.level || 0) + ")").join(" · ")) : null,
+						),
+					),
+					h("div", { className: "dshp-clean-card", style: { margin: "0 0 14px" } },
+						h("div", { className: "dshp-sub" },
+							h("h4", { style: { margin: 0, fontSize: 13 } }, "尾部强化 / 注入探针（青岚移植）"),
+						),
+						h("div", { className: "dshp-cr-row", style: { marginTop: "6px" } },
+							h("label", null,
+								h("input", {
+									type: "checkbox",
+									checked: s?.reminder?.settings?.enabled !== false,
+									onChange: (e) => saveReminder({ enabled: e.target.checked }),
+								}),
+								"尾部 delivery-reminder（" + (s?.reminder?.chars || 676) + " 字交付清单，排在宿主段之后、注入稿尾段之前）",
+							),
+						),
+						h("div", { className: "dshp-cr-row" },
+							h("label", null,
+								h("input", {
+									type: "checkbox",
+									checked: s?.reminder?.settings?.toolFirst !== false,
+									onChange: (e) => saveReminder({ toolFirst: e.target.checked }),
+								}),
+								"工具优先（默认开：写程式、建文件、改档、跑命令时先调用工具落地，回复只报路径、结果与验证，不在聊天里整段贴源码；没有工具或你明说「贴在回复里」才直出）",
+							),
+						),
+						h("div", { className: "dshp-hint", style: { margin: "6px 0 0", lineHeight: 1.7 } },
+							h("div", null, "注入探针状态：" + ({ idle: "未开启", pending: "待回显", echoed: "已回显（提示词确实送到模型）", expired: "已过期" }[s?.probe?.state] || "未开启")
+								+ (s?.probe?.pending || s?.probe?.echoed ? " · nonce " + (s.probe.nonce || "-") : "")
+								+ (s?.probe?.echoed && s.probe.echoedAt ? " · 回显于 " + new Date(s.probe.echoedAt).toLocaleTimeString() : "")),
+							h("div", null, "开启探针后发任意一条消息：系统提示词会要求模型在回复开头原样吐出 nonce，流观察器看到后状态变「已回显」。TTL 30 分钟。"),
+							h("div", { className: "dshp-cr-row", style: { marginTop: "6px" } },
+								h(Btn, { tiny: true, onClick: () => probeAction("new") }, "开探针"),
+								h(Btn, { tiny: true, onClick: () => probeAction("clear") }, "清除探针"),
+							),
 						),
 					),
 				),
@@ -4146,6 +4835,20 @@ body:not([data-ds-dark-theme]) .dshp-auth-ops button.primary{background:var(--ds
 								placeholder: "",
 							}),
 							promptBoxEmpty(override) ? h("p", { className: "dshp-hint", style: { margin: "8px 0 0", color: "var(--dshp-danger, #c44)", fontSize: 12 } }, t("need.prompt")) : null,
+							h("div", { className: "dshp-sub", style: { marginTop: "10px" } },
+								h("div", { className: "dshp-row", style: { margin: 0 } },
+									h("h4", { style: { margin: 0, fontSize: 12 } }, "版本历史"),
+									h(Btn, { tiny: true, onClick: loadHistory }, "刷新"),
+								),
+								historyItems.length
+									? h("div", { style: { display: "flex", flexDirection: "column", gap: "4px", marginTop: "6px", maxHeight: "180px", overflowY: "auto" } },
+										historyItems.map((it) => h("div", { key: it.id, className: "dshp-row", style: { margin: 0, fontSize: 12 } },
+											h("span", null, it.id + " · " + it.bytes + " bytes"),
+											h(Btn, { tiny: true, disabled: patchBusy, onClick: () => restoreHistory(it.id) }, "恢复"),
+										)),
+									)
+									: h("p", { className: "dshp-hint", style: { margin: "6px 0 0", fontSize: 12 } }, "还没有快照（每次保存提示词会自动打一版）"),
+							),
 						),
 					),
 					h("div", {
@@ -5372,6 +6075,119 @@ body[data-ds-dark-theme] .dshp-rewind-item span{color:var(--dsw-alias-label-tert
 			};
 		}
 
+		function rollbackDraftPayload(data) {
+			const text = isPluginDraft(data?.text) ? "" : String(data?.text || "");
+			const raw = Array.isArray(data?.attachments) ? data.attachments : [];
+			const attachments = raw.map((item) => {
+				const ref = item && item.attachment ? item.attachment : item;
+				if (!ref || typeof ref.attachmentId !== "string") return null;
+				const kind = (item && item.type === "image") || ref.mediaType ? "image" : "file";
+				return {
+					kind,
+					attachmentId: ref.attachmentId,
+					name: typeof ref.name === "string" && ref.name ? ref.name : (kind === "image" ? "image" : "file"),
+					mediaType: kind === "image" ? (ref.mediaType || "image/png") : "application/octet-stream",
+				};
+			}).filter(Boolean);
+			return { text, attachments };
+		}
+
+		async function fetchRollbackDraftFiles(sessionId, attachments) {
+			const files = [];
+			const failed = [];
+			for (const item of attachments) {
+				try {
+					const q = "sessionId=" + encodeURIComponent(sessionId)
+						+ "&attachmentId=" + encodeURIComponent(item.attachmentId)
+						+ "&kind=" + encodeURIComponent(item.kind);
+					const res = await fetch("/dsh-purge-safe/attachment?" + q, { credentials: "same-origin", cache: "no-store" });
+					if (!res.ok) throw new Error("HTTP " + res.status);
+					const blob = await res.blob();
+					const type = item.kind === "image" ? item.mediaType : (blob.type || "application/octet-stream");
+					files.push(new File([blob], item.name, { type }));
+				} catch (e) {
+					failed.push(item.name || item.attachmentId);
+				}
+			}
+			return { files, failed };
+		}
+
+		function createDraftAttachments(sessionId, files) {
+			try {
+				const conversation = conversationFace();
+				if (!conversation || typeof conversation.createDrafts !== "function") return [];
+				const drafts = conversation.createDrafts(sessionId, files, true);
+				return Array.from(drafts || []).map((item) => item && item.id).filter(Boolean);
+			} catch { return []; }
+		}
+
+		function addDraftAttachmentIds(sessionId, inputActions, ids) {
+			if (!ids || !ids.length) return false;
+			try {
+				const input = conversationInput(sessionId);
+				if (input && typeof input.addAttachments === "function" && input.addAttachments(ids)) return true;
+			} catch { /* try actions */ }
+			try {
+				if (inputActions && typeof inputActions.addAttachments === "function" && inputActions.addAttachments(ids)) return true;
+			} catch { /* ignore */ }
+			return false;
+		}
+
+		// 手動回退：不自動發送；把文字 + 圖片/附件還原到目前會話的輸入框，由使用者自己按發送。
+		async function restoreRollbackDraft(sessionId, data, inputActions) {
+			const payload = rollbackDraftPayload(data);
+			if (!sessionId || (!payload.text && !payload.attachments.length)) {
+				return { ok: false, text: payload.text, attachments: 0, failed: [] };
+			}
+			const fetched = await fetchRollbackDraftFiles(sessionId, payload.attachments);
+			const draftIds = fetched.files.length ? createDraftAttachments(sessionId, fetched.files) : [];
+			let attached = false;
+			let textFilled = false;
+			let settled = false;
+			const timers = [];
+			return await new Promise((resolve) => {
+				const finish = () => {
+					if (settled) return;
+					settled = true;
+					for (const t of timers) { try { window.clearTimeout(t); } catch { /* ignore */ } }
+					resolve({
+						ok: (textFilled || !payload.text) && (!draftIds.length || attached),
+						text: payload.text,
+						attachments: draftIds.length,
+						failed: fetched.failed,
+					});
+				};
+				const tryFill = () => {
+					if (settled) return;
+					if (!textFilled && payload.text) {
+						try {
+							fillComposer(inputActions, payload.text);
+							hostSetDraft(sessionId, payload.text);
+							textFilled = true;
+						} catch { /* retry */ }
+					}
+					if (!attached && draftIds.length) {
+						if (addDraftAttachmentIds(sessionId, inputActions, draftIds)) attached = true;
+					}
+					if ((!payload.text || textFilled) && (!draftIds.length || attached)) finish();
+				};
+				for (const ms of [0, 50, 180, 400, 800, 1500, 2500]) timers.push(window.setTimeout(tryFill, ms));
+				tryFill();
+				timers.push(window.setTimeout(finish, 3000));
+			});
+		}
+
+		function restoreNotice(data, restored) {
+			const total = Array.isArray(data?.attachments) ? data.attachments.length : 0;
+			const failed = (restored?.failed || []).length;
+			const kept = restored?.attachments || 0;
+			let text = restored?.ok ? "已回退，原输入放回输入框，请自己按发送" : "已回退，但草稿还原不完整";
+			if (total) text += "（附件 " + kept + "/" + total + "）";
+			if (failed) text += "；失败：" + String(failed) + " 个";
+			text += "；下一次发送用 low";
+			return text;
+		}
+
 		function scheduleEchoClear(sessionId, inputActions) {
 			if (!sessionId) return () => {};
 			let last = "";
@@ -5905,7 +6721,7 @@ html.dark .ym-icon,
 					onClick: (e) => { e.preventDefault(); e.stopPropagation(); runRewind("once"); },
 				},
 					h("b", null, rewindText(t, "rewind.once", "回退上一步")),
-					h("span", null, rewindText(t, "rewind.once.hint", "撤回最后一步已进行的对话，新会话接上之前的上下文；那句回到输入框再发送")),
+					h("span", null, rewindText(t, "rewind.once.hint", "撤回最后一步已进行的对话；原输入（含图片/附件）放回输入框，由你自己发送，下一轮思考用 low")),
 				),
 				h("button", {
 					type: "button",
@@ -5914,7 +6730,7 @@ html.dark .ym-icon,
 					onClick: (e) => { e.preventDefault(); e.stopPropagation(); runRewind("round"); },
 				},
 					h("b", null, rewindText(t, "rewind.round", "回退上一轮")),
-					h("span", null, rewindText(t, "rewind.round.hint", "撤回上一整轮（含子代理）已进行的对话，新会话接上之前的上下文；那句回到输入框再发送")),
+					h("span", null, rewindText(t, "rewind.round.hint", "撤回上一整轮（含子代理）已进行的对话；原输入（含图片/附件）放回输入框，由你自己发送，下一轮思考用 low")),
 				),
 			);
 			try {
@@ -5953,10 +6769,20 @@ html.dark .ym-icon,
 					headers: { "content-type": "application/json" },
 					body: JSON.stringify({ sessionId, mode }),
 				}).then(async (data) => {
-					if (!data || !data.ok || !data.sessionId || data.cleared === false) {
-						throw new Error((data && data.error) || "没有清掉之前发送的内容");
+					if (!data || !data.ok || !data.sessionId) {
+						throw new Error((data && (data.error || data.reason)) || "回退失败");
 					}
 					if (data.at) rewindSeenAt = data.at;
+					if (data.draft === true || data.sent !== true) {
+						const restored = await restoreRollbackDraft(data.sessionId, data, this.props.inputActions);
+						const miss = (restored.failed || []).length;
+						this.setState({ busy: false, notice: restoreNotice(data, restored) });
+						return;
+					}
+					if (data.sent === true) {
+						this.setState({ busy: false, notice: "已重发" });
+						return;
+					}
 					const text = isPluginDraft(data.text) ? "" : (data.text || "");
 					armComposerFill(data.sessionId, text);
 					await openRewoundSession(rewindSessions, data.sessionId);
@@ -6039,10 +6865,19 @@ html.dark .ym-icon,
 						headers: { "content-type": "application/json" },
 						body: JSON.stringify({ sessionId, mode }),
 					});
-					if (!data || !data.ok || !data.sessionId || data.cleared === false) {
-						throw new Error((data && data.error) || "没有清掉之前发送的内容");
+					if (!data || !data.ok || !data.sessionId) {
+						throw new Error((data && (data.error || data.reason)) || "回退失败");
 					}
 					if (data.at) rewindSeenAt = data.at;
+					if (data.draft === true || data.sent !== true) {
+						const restored = await restoreRollbackDraft(sessionId, data, inputActions);
+						setNotice(restoreNotice(data, restored));
+						return;
+					}
+					if (data.sent === true) {
+						setNotice("已重发");
+						return;
+					}
 					const text = isPluginDraft(data.text) ? "" : (data.text || "");
 					armComposerFill(data.sessionId, text);
 					await openRewoundSession(sessions, data.sessionId);
