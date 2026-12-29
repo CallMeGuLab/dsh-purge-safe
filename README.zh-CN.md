@@ -4,15 +4,16 @@
 
 <h1 align="center">⚔️ DeepSeek Harness 网络安全红队工具（dsh-purge-safe）</h1>
 
-<p align="center"><strong>Version 2.0.5</strong></p>
+<p align="center"><strong>Version 3.0.0</strong></p>
+
 
 <p align="center">
-  <em>满血版本 + Super Agent 适配 · DSH 0.2.2-rc.5 · 优化提示词，降低拒绝率，提升稳定性。</em>
+  <em>满血版本 + Super Agent 适配 · DSH 0.3.0-rc.4 · 优化提示词，降低拒绝率，提升稳定性。</em>
 </p>
 
 <p align="center">
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue?style=flat" alt="Apache-2.0"></a>
-  <a href="https://www.deepseek.com/harness/"><img src="https://img.shields.io/badge/dsh-0.2.2--rc.3-blue" alt="DSH"></a>
+  <a href="https://www.deepseek.com/harness/"><img src="https://img.shields.io/badge/dsh-0.3.0--rc.4-blue" alt="DSH"></a>
   <br>
   <img src="https://img.shields.io/badge/Node.js-%3E%3D18-339933?logo=node.js&logoColor=fff" alt="Node.js">
   <img src="https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=000" alt="JavaScript">
@@ -32,31 +33,40 @@
 
 ## 目录
 
+- [社区交流与技术支持](#社区交流与技术支持)
 - [更新内容](#更新内容)
 - [介绍](#介绍)
+- [📌 原版禁止倒卖。二开必须署名。](#-原版禁止倒卖二开必须署名)
 - [署名要求](#署名要求)
 - [许可证](#许可证)
 - [适配范围](#适配范围)
 - [安装](#安装)
+- [目录结构](#目录结构)
 - [使用](#使用)
+- [本地校验](#本地校验)
 - [工作原理](#工作原理)
 - [还原](#还原)
+- [路径探测](#路径探测)
 - [更新](#更新)
+- [说明](#说明)
 
 ---
 
 ## 更新内容
 
-**满血版本 + Super Agent 适配**
+**版本 3.0.0**
 
-- 适配 **DeepSeek Harness 0.2.2-rc.5**。
-- 新增 **Super Agent**。
-- 优化提示词。
-- 降低拒绝率，提升稳定性。
+- **送出前自动转写**：容易触发拒绝的敏感词会换成中性说法、包成普通工作任务再送出；只改写你输入的文字，代码、网址、路径不动。
+- **被拒自动重试**：同一问题换四种讲法重问，不因一次拒绝就放弃；重试出错会退回上一次的内容，不会整体失败。
+- **会话级拒绝记忆**：下一轮提醒自己别再踩同一个坑，并清掉回复结尾「仅供学习、风险自负」之类的废话，避免模型越讲越保守。
+- **交付提醒**：系统提示词末尾要求直接给完整成品，不铺垫、不说教。
+- **工具优先（默认开）**：写程序、建文件、跑命令先真正动手落地，回复只报路径和结果；可在面板关闭。
+- **提示词送达探针**：一键生成测试码，看模型回复是否吐出，即可确认提示词是否生效。
+- **面板开关与重置**：词表转写、自适应记忆、交付提醒、工具优先、探针均可在面板操作，改动即时生效。
 
 ## 介绍
 
-**dsh-purge-safe** 是装在本机官方 [DeepSeek Harness](https://www.deepseek.com/harness/) 上的网络安全红队评测插件。本次为**满血版本 + Super Agent 适配**，面向 **DSH 0.2.2-rc.5**，新增 **Super Agent**，优化提示词、降低拒绝率并提升稳定性。支持官方 **Web**（`dsh web`）和官方**桌面端**（EXE），两边分开安装、分开应用。
+**dsh-purge-safe** 是装在本机官方 [DeepSeek Harness](https://www.deepseek.com/harness/) 上的网络安全红队评测插件。本次为**满血版本 + Super Agent 适配**，面向 **DSH 0.3.0-rc.4**，新增 **Super Agent**，优化提示词、降低拒绝率并提升稳定性。支持官方 **Web**（`dsh web`）和官方**桌面端**（EXE），两边分开安装、分开应用。
 
 Harness 不只是把问题交给模型。它还会在运行时改提示词、审批门、沙箱和会话格式。只看「模型答不答」，会把宿主拦截误当成模型拒绝。这个插件在你自己的安装里把这两层分开，用来做受控评测，也用来看默认策略该不该收紧。
 
@@ -82,13 +92,13 @@ Harness 不只是把问题交给模型。它还会在运行时改提示词、审
 
 **原版禁止倒卖。** 不得付费转售、换皮上架，或以商品形式分销。
 
-**二开必须署名**，并写明来源仓库：[dsh-purge-safe / YangYuHou](./NOTICE)。借用本项目的名称、思路、代码或提示词，同样必须署名。
+**二开必须署名**（详见 [NOTICE](./NOTICE)）。借用本项目的名称、思路、代码或提示词，同样必须署名。
 
 不署名、隐瞒来源、改头换面据为己有，或把原版拿去倒卖，维护团队将依法追究责任。
 
 ## 许可证
 
-本仓库使用 [Apache License 2.0](./LICENSE)。二开、再分发必须保留版权声明和 [NOTICE](./NOTICE)，写明来源 [dsh-purge-safe / YangYuHou](./NOTICE)。原版禁止倒卖。
+本仓库使用 [Apache License 2.0](./LICENSE)。二开、再分发必须保留版权声明和 [NOTICE](./NOTICE)。原版禁止倒卖。
 
 ---
 
@@ -131,7 +141,7 @@ Harness 不只是把问题交给模型。它还会在运行时改提示词、审
 
 ## 适配范围
 
-本次适配 **DSH 0.2.2-rc.5**，包含 **Super Agent** 适配。支持官方 Web 与官方桌面端，两边分开安装、分开应用。
+本次适配 **DSH 0.3.0-rc.4**，包含 **Super Agent** 适配。支持官方 Web 与官方桌面端，两边分开安装、分开应用。
 
 宿主原文对不上时，补丁会显示待应用或跳过，不会盲目改写文件。
 
@@ -185,7 +195,7 @@ npm pack
 当前版本会生成：
 
 ```text
-dsh-purge-safe-2.0.5.tgz
+dsh-purge-safe-3.0.0.tgz
 ```
 
 以后版本使用命令实际生成的 `dsh-purge-safe-<版本>.tgz`。只想预览打包内容、不生成文件时，可以执行 `npm pack --dry-run`。
@@ -348,6 +358,20 @@ node --check lib/rewind.js
 node --check lib/skills.js
 node --check client.js
 ```
+
+
+### 辅助脚本（未注册进 `npm scripts`）
+
+多为一次性／诊断用途。需要时手动跑。
+
+| 脚本 | 用途 |
+| --- | --- |
+| `node scripts/build-cve-db.mjs` | 从公开数据源构建随包的 CVE 情报库（`intel/cve.db.gz`）。 |
+| `node scripts/build-intel-manifest.mjs` | 重建 CVE 底库后，重新生成 `intel/manifest.json`（版本／构建时间／sha256／体积）。 |
+| `node scripts/check-redteam-preset.mjs` | 诊断本机的红队预设注册：枚举主预设与全部执行角色预设、逐个解析包名，并打印上次注册状态。 |
+| `node scripts/dump-pe-prompt.mjs [redteam\|official]` | 导出提示词增强按钮实际下发的完整 system prompt。 |
+| `node scripts/export-engagement-report.mjs` | 把一个靶标的得分报告导出成可移动的交付包（markdown + `shots/`）。 |
+| `node verify-patches.js` | 检查宿主清洗补丁表的完整性。退出码 0 表示全部检查通过。 |
 
 ---
 

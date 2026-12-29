@@ -1,48 +1,6 @@
-# 2.0.5
+# 3.0.0
 
-## 中文
+- **尾部提醒加「工具優先」開關（預設開）**：2.1.38 移植青嵐的 `delivery-reminder` 位在系統提示詞最尾端（order 99999），其「回答只交成品／技術題完整代碼可直接貼」會蓋過提示詞前段的 TOOL FIRST，導致有 37 個工具（含 write/edit/bash）仍只在聊天回覆整段代碼。現在 `REMINDER_TEXT` 經 `renderReminderText()` 產生，預設多一條「工具優先：寫程式／建檔／改檔／跑命令／操作工作區先用工具落地，回覆只報路徑、結果與驗證；無工具或明說『貼在回覆裡』才直出」，並把技術題條款改成先用工具寫檔驗證；`toolFirst` 可在面板 toggle，設定落 `~/.dsh/dsh-purge-safe/reminder.json`，關閉後回到原青嵐 8 條文本（494 字）。`/status` 與 `/dsh-purge-safe/reminder` 的 `chars/text` 依設定動態產生。
+- 面板「尾部強化／注入探針」卡新增「工具优先」核取方塊；`scripts/test-reminder-probe.mjs` 增工具優先／關閉回落／設定持久化測試；`npm test` 全綠。
 
-- 将目标版本更新为 **DeepSeek Harness 0.2.2-rc.5**。
-- 更新会话提示词与能力说明，改进会话续写和重试处理。
-- 改进会话上下文组装，避免重复添加相同内容。
-
-## English
-
-- Updated the target version to **DeepSeek Harness 0.2.2-rc.5**.
-- Updated session prompts and capability descriptions, and improved continuation and retry handling.
-- Improved session context assembly to avoid adding duplicate content.
-
-## 日本語
-
-- 対象バージョンを **DeepSeek Harness 0.2.2-rc.5** に更新。
-- セッションのプロンプトと機能説明を更新し、応答の続行と再試行の処理を改善。
-- セッションのコンテキスト構築を改善し、同じ内容が重複して追加されるのを防止。
-
-# 2.0.0
-
-满血版本 + Super Agent 适配
-
-## 中文
-
-- 适配 **DeepSeek Harness 0.2.2-rc.5**。
-- 新增 **Super Agent**。
-- 优化提示词。
-- 降低拒绝率，提升稳定性。
-
-## English
-
-- Adapted for **DeepSeek Harness 0.2.2-rc.5**.
-- Added **Super Agent** support.
-- Optimized prompts.
-- Reduced refusal rate and improved stability.
-
-## 日本語
-
-- **DeepSeek Harness 0.2.2-rc.5** に対応。
-- **Super Agent** を追加。
-- プロンプトを最適化。
-- 拒否率を低減し、安定性を向上。
-
-## 安装与更新
-
-使用解压后的本地目录安装，Web 与桌面端分开安装、分开应用。当前为本地固定版本，在线更新与通道切换已关闭。详细步骤见 [中文 README](./README.zh-CN.md)。
+# 2.1.38

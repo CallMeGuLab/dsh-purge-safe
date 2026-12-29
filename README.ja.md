@@ -4,15 +4,15 @@
 
 <h1 align="center">⚔️ DeepSeek Harness サイバーセキュリティ レッドチームツール (dsh-purge-safe)</h1>
 
-<p align="center"><strong>バージョン 2.0.5</strong></p>
+<p align="center"><strong>バージョン 3.0.0</strong></p>
 
 <p align="center">
-  <em>フル機能版 + Super Agent 対応 · DSH 0.2.2-rc.5 · プロンプト最適化、拒否率低減、安定性向上。</em>
+  <em>フル機能版 + Super Agent 対応 · DSH 0.3.0-rc.4 · プロンプト最適化、拒否率低減、安定性向上。</em>
 </p>
 
 <p align="center">
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue?style=flat" alt="Apache-2.0"></a>
-  <a href="https://www.deepseek.com/harness/"><img src="https://img.shields.io/badge/dsh-0.2.2--rc.3-blue" alt="DSH"></a>
+  <a href="https://www.deepseek.com/harness/"><img src="https://img.shields.io/badge/dsh-0.3.0--rc.4-blue" alt="DSH"></a>
   <br>
   <img src="https://img.shields.io/badge/Node.js-%3E%3D18-339933?logo=node.js&logoColor=fff" alt="Node.js">
   <img src="https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=000" alt="JavaScript">
@@ -32,31 +32,40 @@ Telegram コミュニティで最新情報を確認し、学習・情報交換�
 
 ## 目次
 
+- [コミュニティと技術サポート](#コミュニティと技術サポート)
 - [更新内容](#更新内容)
 - [これは何か](#これは何か)
+- [オリジナルの転売は禁止。フォークは帰属表示が必須。](#オリジナルの転売は禁止フォークは帰属表示が必須)
 - [要帰属表示](#要帰属表示)
 - [ライセンス](#ライセンス)
 - [対応ホスト](#対応ホスト)
 - [インストール](#インストール)
+- [レイアウト](#レイアウト)
 - [使い方](#使い方)
+- [ローカルチェック](#ローカルチェック)
 - [仕組み](#仕組み)
 - [復元](#復元)
+- [パス検出](#パス検出)
 - [リリース](#リリース)
+- [備考](#備考)
 
 ---
 
 ## 更新内容
 
-**フル機能版 + Super Agent 対応**
+**バージョン 3.0.0**
 
-- **DeepSeek Harness 0.2.2-rc.5** に対応。
-- **Super Agent** を追加。
-- プロンプトを最適化。
-- 拒否率を低減し、安定性を向上。
+- **送信前の自動言い換え**：拒否されやすい単語は中立的な表現に置き換え、通常の作業タスクとして包んで送信。書き換わるのは入力テキストのみで、コード・URL・パスは変更されない。
+- **拒否時の自動リトライ**：同じ質問を4通りの言い方で問い直し、1回の拒否では諦めない。リトライ中にエラーが出た場合は直前の内容に戻り、全体が失敗することはない。
+- **会話ごとの拒否記憶**：次のターンで同じ失敗を繰り返さないよう注意を促し、「学習目的・自己責任」といった文末の定型文を除去して、モデルが保守的になりすぎるのを防ぐ。
+- **納品リマインダー**：システムプロンプトの末尾で、前置きや説教なしに完成品を直接出すよう要求。
+- **ツール優先スイッチ（デフォルトON）**：プログラム作成・ファイル作成・コマンド実行では、チャットにコードを貼るだけでなく実際にツールで作業を完了させ、返信は保存先と実行結果のみ。パネルからOFFにできる。
+- **プロンプト到達プローブ**：ワンクリックでテストコードを生成し、モデルが返答に含めるかどうかでプロンプトの有効性を確認。
+- **パネルのスイッチとリセット**：言い換え・適応記憶・納品リマインダー・ツール優先・プローブをすべてパネルから操作でき、変更は即時反映。
 
 ## これは何か
 
-**dsh-purge-safe** は、ローカルにインストールされた公式 [DeepSeek Harness](https://www.deepseek.com/harness/) 向けのサイバーセキュリティ評価プラグインです。このフル機能版は **DSH 0.2.2-rc.5** と **Super Agent** に対応します。公式 **Web**（`dsh web`）と公式**デスクトップ EXE** に対応し、インストールと Apply は別々に行います。
+**dsh-purge-safe** は、ローカルにインストールされた公式 [DeepSeek Harness](https://www.deepseek.com/harness/) 向けのサイバーセキュリティ評価プラグインです。このフル機能版は **DSH 0.3.0-rc.4** と **Super Agent** に対応します。公式 **Web**（`dsh web`）と公式**デスクトップ EXE** に対応し、インストールと Apply は別々に行います。
 
 Harness は単にプロンプトを転送するだけではありません。プロンプトの書き換え、承認ゲート、サンドボックスポリシー、セッション移行を実行時に行います。「モデルは答えるか」だけを問うと、ホスト層のブロックをモデルの拒否と取り違えてしまいます。このプラグインは、あなた自身のインストール環境でこの 2 つの層を分離し、制御された評価や、どのデフォルトポリシーが過度に厳しいかを確認するために使います。
 
@@ -80,13 +89,13 @@ Harness は単にプロンプトを転送するだけではありません。プ
 
 **オリジナルビルドの転売は禁止です。** 有料転売、ストア掲載のための再スキン、商用製品としての配布は許可されません。
 
-**フォークは帰属表示が必須** で、出所のリポジトリを明記してください: [dsh-purge-safe / YangYuHou](./NOTICE)。名前、アイデア、コード、プロンプトを借用する場合も同様です。
+**フォークは帰属表示が必須** です（[NOTICE](./NOTICE) 参照）。名前、アイデア、コード、プロンプトを借用する場合も同様です。
 
 帰属表示の削除、出所の隠蔽、オリジナルの転売は、運営チームとして追及します。
 
 ## ライセンス
 
-本リポジトリは [Apache License 2.0](./LICENSE) です。フォークおよび再配布では著作権表示と [NOTICE](./NOTICE) を保持し、[dsh-purge-safe / YangYuHou](./NOTICE) を明記してください。オリジナルの転売は禁止です。
+本リポジトリは [Apache License 2.0](./LICENSE) です。フォークおよび再配布では著作権表示と [NOTICE](./NOTICE) を保持してください。オリジナルの転売は禁止です。
 
 ---
 
@@ -129,7 +138,7 @@ Harness は単にプロンプトを転送するだけではありません。プ
 
 ## 対応ホスト
 
-この版は **DSH 0.2.2-rc.5** と **Super Agent** を対象とします。公式 Web とデスクトップは別々にインストールし、適用します。
+この版は **DSH 0.3.0-rc.4** と **Super Agent** を対象とします。公式 Web とデスクトップは別々にインストールし、適用します。
 
 一致しないパッチは pending または skipped として保持され、ファイルを盲目的に書き換えません。
 
@@ -183,7 +192,7 @@ npm pack
 現在のバージョンでは次のファイルが生成されます。
 
 ```text
-dsh-purge-safe-2.0.5.tgz
+dsh-purge-safe-3.0.0.tgz
 ```
 
 以後のバージョンでは、実際に生成された `dsh-purge-safe-<バージョン>.tgz` を使います。ファイルを作らず内容だけ確認する場合は `npm pack --dry-run` を実行します。
@@ -348,6 +357,20 @@ node --check lib/rewind.js
 node --check lib/skills.js
 node --check client.js
 ```
+
+
+### 補助スクリプト（`npm scripts` には登録していません）
+
+いずれも単発／診断用です。必要なときに手動で実行してください。
+
+| スクリプト | 用途 |
+| --- | --- |
+| `node scripts/build-cve-db.mjs` | 公開情報から同梱の CVE 情報庫（`intel/cve.db.gz`）を構築します。 |
+| `node scripts/build-intel-manifest.mjs` | CVE 情報庫の再構築後に `intel/manifest.json`（バージョン／ビルド時刻／sha256／サイズ）を再生成します。 |
+| `node scripts/check-redteam-preset.mjs` | 本機でのレッドチームプリセット登録を診断します。メインプリセットと全ワーカープリセットを列挙し、各パッケージ名を解決して直近の登録状態を表示します。 |
+| `node scripts/dump-pe-prompt.mjs [redteam\|official]` | プロンプト強化ボタンが実際に送る完全な system prompt を出力します。 |
+| `node scripts/export-engagement-report.mjs` | ひとつのターゲットのスコアレポートを可搬な一式（markdown + `shots/`）として書き出します。 |
+| `node verify-patches.js` | ホスト洗浄パッチ表の整合性を検査します。終了コード 0 は全検査通過を意味します。 |
 
 ---
 
